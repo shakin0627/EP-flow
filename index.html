@@ -81,6 +81,20 @@ svg text{font:13px var(--sans);fill:#8fa499}
 .dlab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .lb{position:absolute;left:0;top:0;padding:2px 7px;text-shadow:0 0 2px #08100c,0 0 4px #08100c,0 0 8px #08100c,0 0 12px #08100c;white-space:nowrap;font:13px/1.3 var(--sans);opacity:0}
 .lb .katex{font-size:1.38em}
+.mhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 28px;margin-bottom:18px}
+.hctl{display:flex;align-items:center;gap:12px;font:14px var(--sans);color:var(--mut);background:var(--soft);border-radius:999px;padding:8px 16px}
+.hctl .katex{font-size:1.15em;color:var(--ink)}
+#hsl{width:180px;accent-color:var(--g);cursor:pointer}
+#hval{font-variant-numeric:tabular-nums;min-width:2.6em;color:var(--ink);font-weight:600}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.mp{margin:0;background:var(--k);border-radius:20px;overflow:hidden}
+.mfig{position:relative;aspect-ratio:400/260;container-type:inline-size}
+.mfig svg{position:absolute;inset:0;width:100%;height:100%}
+.mov{position:absolute;inset:0;pointer-events:none;font:12.5px/1.2 var(--sans);font-size:min(12.5px,2.9cqw);color:#9fb2a8}
+.mov .ml .katex{font-size:1.4em}
+.mp figcaption{padding:2px 22px 20px;color:#b9cbc1;font-size:16px;line-height:1.5}
+.mp figcaption b{display:block;color:#fff;font-weight:600;font-size:18px;margin-bottom:4px}
+.mp figcaption .katex{color:#fff}
 .kick{font:600 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--g);margin-bottom:12px}
 .oq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .qc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 28px 24px;display:flex;flex-direction:column;position:relative;overflow:hidden}
@@ -197,7 +211,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .rv{transition:opacity .7s,transform .7s}
 .rv.pre{opacity:0;transform:translateY(18px)}
 @media(max-width:980px){.cards{grid-template-columns:minmax(0,1fr)}.card{flex-direction:row}.card .mini{flex:0 0 42%;aspect-ratio:auto;min-height:190px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sgrid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.meta,.pgrid,.oq{grid-template-columns:minmax(0,1fr)}.card{flex-direction:column}.card .mini{aspect-ratio:16/8.5;min-height:0}}
+@media(max-width:760px){.mgrid,.meta,.pgrid,.oq{grid-template-columns:minmax(0,1fr)}.card{flex-direction:column}.card .mini{aspect-ratio:16/8.5;min-height:0}}
 @media(max-width:600px){#streamFig{min-height:330px}#driftFig{min-height:500px}.wd{display:none}.qc{padding:22px 20px}.eqbox .katex{font-size:1.02em}.eqbox{justify-content:flex-start}.dr{grid-template-columns:3.4em minmax(0,1fr) 7.6em;gap:8px}.dp .ax{margin-left:calc(3.4em + 8px);margin-right:calc(7.6em + 8px)}.bar{grid-template-columns:8em minmax(0,1fr) 3.4em}.brand span{display:none}.thumbs{gap:6px}.ph,.pf,.player{padding-left:16px;padding-right:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -227,6 +241,19 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     </div>
   </div>
 </header>
+
+<section class="band" id="why" style="padding-top:8px;padding-bottom:28px" aria-label="Where the error comes from">
+  <div class="wrap">
+    <div class="mhead">
+      <div><h2>Where the error comes from</h2><p class="lede" style="margin:0">Every step adds two kinds of error. Shrinking the step removes only one of them, so where the steps go matters.</p></div>
+      <label class="hctl"><span>step size \(h\)</span><input type="range" id="hsl" min="0.12" max="1" step="0.01" value="0.7" aria-label="Step size"><span id="hval"></span></label>
+    </div>
+    <div class="mgrid">
+      <figure class="mp"><div class="mfig"><svg id="mA" viewBox="0 0 400 260" role="img" aria-label="Euler steps along a curved exact trajectory, drifting outside the bend"></svg><div class="mov" id="mAl"></div></div><figcaption><b>Discretization error \(f^{\mathrm{disc}}\)</b>Euler steps follow the tangent and drift outside the bend. Smaller steps shrink it.</figcaption></figure>
+      <figure class="mp"><div class="mfig"><svg id="mB" viewBox="0 0 400 260" role="img" aria-label="A trajectory following a slightly wrong learned field, drifting inward by the same amount at every step size"></svg><div class="mov" id="mBl"></div></div><figcaption><b>Network error \(f^{\eta}\)</b>The learned field \(v_\theta\) is slightly off, in much the same direction everywhere. Smaller steps do not shrink it.</figcaption></figure>
+    </div>
+  </div>
+</section>
 
 <section class="band" style="padding-top:0" aria-label="Propagator and forcing animation">
   <div class="wrap">
@@ -510,6 +537,63 @@ if(!RM)requestAnimationFrame(dTick);
 $('#dmode').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;dst.m=b.dataset.d;document.querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(!RM){dst.T=0;dst.run=true;$('#dplay').textContent='Pause'}dst.ph=-2;dDraw()});
 $('#dplay').addEventListener('click',()=>{dst.run=!dst.run;$('#dplay').textContent=dst.run?'Pause':'Play'});
 if(RM)$('#dplay').textContent='Play';
+
+/* motivation: discretization error vs network error (illustrative toy on a rotation field) */
+{
+  const C0=[215,400],R0=250,A0=145*Math.PI/180,TH=1.5,KB=Math.tan(-.16);
+  const P=(a,r=R0)=>[C0[0]+r*Math.cos(a),C0[1]-r*Math.sin(a)],f1=v=>v.toFixed(1),ptv=p=>`${f1(p[0])},${f1(p[1])}`;
+  const nOf=h=>Math.max(2,Math.round(TH/(.5*h)));
+  const euler=n=>{const d=TH/n,o=[P(A0)];let X=o[0][0]-C0[0],Y=C0[1]-o[0][1];for(let i=0;i<n;i++){const nx=X+d*Y,ny=Y-d*X;X=nx;Y=ny;o.push([C0[0]+X,C0[1]-Y])}return o};
+  const exN=n=>{const o=[];for(let i=0;i<=n;i++)o.push(P(A0-TH*i/n));return o};
+  const netN=n=>{const o=[];for(let i=0;i<=n;i++){const sx=TH*i/n;o.push(P(A0-sx,R0*Math.exp(KB*sx)))}return o};
+  const gapN=n=>{const e=euler(n)[n],x=P(A0-TH);return Math.hypot(e[0]-x[0],e[1]-x[1])},hOf=n=>TH/n/.5;
+  const end=P(A0-TH),gB=Math.hypot(netN(1)[1][0]-end[0],netN(1)[1][1]-end[1]),YM=gapN(nOf(1))*1.08;
+  const arcPts=[];for(let i=0;i<=140;i++)arcPts.push(P(A0+.12-(TH+.5)*i/140));
+  const netFine=[];for(let i=0;i<=80;i++){const sx=TH*i/80;netFine.push(P(A0-sx,R0*Math.exp(KB*sx)))}
+  const CJ2='#7fd3ea',CD2='#d8ef7a',CE2='#4be3a1',CS2='#c4d3cb';
+  const K=t=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return t}};
+  function mk(box,tex,col,pre){const el=document.createElement('span');el.className='ml';el.style.color=col;el.innerHTML=(pre?`<span class="mw">${pre} </span>`:'')+K(tex);box.appendChild(el);return el}
+  function at(el,x,y,an){el.style.left=(x/4)+'%';el.style.top=(y/2.6)+'%';el.style.transform=an==='e'?'translate(-100%,-50%)':an==='c'?'translate(-50%,-50%)':'translateY(-50%)'}
+  const IX=24,IY=34,IW=92,IH=54;
+  const NS=[];for(let n=nOf(1);n<=nOf(.12);n++)NS.push(n);
+  function inset(fn,col){let o=`<line x1="${IX}" y1="${IY}" x2="${IX}" y2="${IY+IH}" stroke="#3b5046"/><line x1="${IX}" y1="${IY+IH}" x2="${IX+IW+4}" y2="${IY+IH}" stroke="#3b5046"/>`;NS.forEach(n=>{o+=`<circle cx="${f1(IX+IW*hOf(n))}" cy="${f1(IY+IH-IH*fn(n)/YM)}" r="1.7" fill="${col}" fill-opacity=".55"/>`});return o}
+  const insA=inset(gapN,CD2),insB=inset(()=>gB,CE2);
+  const LA=$('#mAl'),LBx=$('#mBl'),hs=$('#hsl');
+  const la={y:mk(LA,String.raw`\|e_N\|`,'#9fb2a8'),h:mk(LA,'h','#9fb2a8'),xs:mk(LA,'x^*','#fff'),xt:mk(LA,String.raw`\tilde x`,CS2),g:mk(LA,String.raw`e_N^{\mathrm{disc}}`,CD2)};
+  const lb={y:mk(LBx,String.raw`\|e_N\|`,'#9fb2a8'),h:mk(LBx,'h','#9fb2a8'),xs:mk(LBx,'x^*','#fff'),xt:mk(LBx,String.raw`\tilde x`,CS2),g:mk(LBx,String.raw`e_N^{\eta}`,CE2),vs:mk(LBx,'v^*','#fff'),vt:mk(LBx,String.raw`v_\theta`,CE2)};
+  [[la,IX],[lb,IX]].forEach(([l])=>{at(l.y,IX-2,IY-12,'s');at(l.h,IX+IW+10,IY+IH,'s')});
+  function draw(h){
+    const n=nOf(h),he=hOf(n),rN=n>12?2.6:n>6?3.4:4.4,rE=n>12?2:3.2,ex=exN(n),eu=euler(n),nt=netN(n),dot=(p,r,f,s)=>`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="${f}"${s?` stroke="${s}" stroke-width="2"`:''}/>`;
+    const base=`<polyline points="${arcPts.map(ptv).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.4" stroke-linecap="round"/>`;
+    // panel A
+    let a=insA+`<circle cx="${f1(IX+IW*he)}" cy="${f1(IY+IH-IH*gapN(n)/YM)}" r="4.2" fill="${CD2}"/>`+base;
+    for(let i=1;i<n;i++)a+=`<line x1="${f1(ex[i][0])}" y1="${f1(ex[i][1])}" x2="${f1(eu[i][0])}" y2="${f1(eu[i][1])}" stroke="#fff" stroke-opacity=".2"/>`;
+    a+=`<polyline points="${eu.map(ptv).join(' ')}" fill="none" stroke="${CS2}" stroke-width="2" stroke-dasharray="6 5"/>`;
+    ex.forEach(p=>a+=dot(p,rE,'#fff'));eu.slice(1).forEach(p=>a+=dot(p,rN,'#08100c',CS2));
+    a+=arrow(ex[n],eu[n],CD2,1,3);
+    $('#mA').innerHTML=a;
+    const mA=[(ex[n][0]+eu[n][0])/2,(ex[n][1]+eu[n][1])/2];const ae=A0-TH,nr=[(ex[n][0]-C0[0])/R0,(ex[n][1]-C0[1])/R0],tf=[Math.sin(ae),Math.cos(ae)];at(la.g,Math.min(mA[0]+13,358),mA[1]+2,'s');at(la.xs,ex[n][0]-nr[0]*15-tf[0]*6,ex[n][1]-nr[1]*15-tf[1]*6,'c');at(la.xt,eu[n][0]+nr[0]*15-tf[0]*9,eu[n][1]+nr[1]*15-tf[1]*9,'c');
+    // panel B
+    let b=insB+`<circle cx="${f1(IX+IW*he)}" cy="${f1(IY+IH-IH*gB/YM)}" r="4.2" fill="${CE2}"/>`+base;
+    for(let i=1;i<n;i++)b+=`<line x1="${f1(ex[i][0])}" y1="${f1(ex[i][1])}" x2="${f1(nt[i][0])}" y2="${f1(nt[i][1])}" stroke="#fff" stroke-opacity=".2"/>`;
+    b+=`<polyline points="${netFine.map(ptv).join(' ')}" fill="none" stroke="${CS2}" stroke-width="2" stroke-dasharray="6 5"/>`;
+    ex.forEach(p=>b+=dot(p,rE,'#fff'));nt.slice(1).forEach(p=>b+=dot(p,rN,'#08100c',CS2));
+    const am=A0-TH*.42,pm=P(am),tg=[Math.sin(am),Math.cos(am)],inw=[-Math.cos(am),Math.sin(am)],c=Math.cos(.16),sn=Math.sin(.16),vt=[c*tg[0]+sn*inw[0],c*tg[1]+sn*inw[1]],AL=54;
+    const ts=vadd(pm,tg,AL),tt=vadd(pm,vt,AL);
+    b+=arrow(pm,ts,'#fff',.85,2)+arrow(pm,tt,CE2,1,2.2);
+    b+=arrow(ex[n],nt[n],CE2,1,3);
+    $('#mB').innerHTML=b;
+    at(lb.vs,ts[0]+4,ts[1]-12,'s');at(lb.vt,tt[0]+8,tt[1]+8,'s');
+    const mB=[(ex[n][0]+nt[n][0])/2,(ex[n][1]+nt[n][1])/2];at(lb.g,mB[0]+12,mB[1]+2,'s');at(lb.xs,ex[n][0]+8,ex[n][1]-10,'s');at(lb.xt,nt[n][0]+10,nt[n][1]+10,'s');
+    $('#hval').textContent=he.toFixed(2);if(Math.abs(+hs.value-h)>.005)hs.value=h;
+  }
+  let auto=!RM,t0=0,run=false,vis=true,hv=.7;
+  hs.addEventListener('input',()=>{auto=false;hv=+hs.value;draw(hv)});
+  const tick=n=>{if(!t0)t0=n;if(vis&&auto){hv=.56+.44*Math.cos((n-t0)/7000*2*Math.PI);hs.value=hv;draw(hv)}requestAnimationFrame(tick)};
+  draw(RM?.5:hv);if(RM)hs.value=.5;
+  if(io)new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe($('#mA'));
+  if(!RM)whenSeen($('#mA'),()=>{if(!run){run=true;requestAnimationFrame(tick)}});
+}
 
 /* toy error streams (schedules section) */
 const S=u=>0.35+2.2*Math.exp(-(((u-0.88)/0.1)**2))+0.9*Math.exp(-(((u-0.08)/0.08)**2));
