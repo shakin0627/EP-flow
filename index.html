@@ -65,7 +65,7 @@ nav.top{background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom
 .fig{position:relative;min-height:340px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font:13px var(--sans);fill:#8fa499}
-#streamFig{min-height:380px}
+#streamFig{min-height:400px}
 #driftFig{min-height:440px}
 .dchips{display:flex;flex-wrap:wrap;gap:8px}
 .dc{display:inline-flex;align-items:center;gap:8px;padding:5px 13px 5px 5px;border-radius:999px;border:1px solid var(--kl);background:var(--k2);font:14px var(--sans);color:#7f9389;transition:color .25s,border-color .25s,box-shadow .25s}
@@ -114,6 +114,13 @@ svg text{font:13px var(--sans);fill:#8fa499}
 .qf{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-top:8px;padding-top:14px;border-top:1px solid var(--line);font-size:16px;color:#24302b}
 .qf .qh{font:600 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--g)}
 .pf{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;padding:4px 22px 20px}
+.sg{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:7px 18px;align-items:center;font:14px var(--sans);color:#9fb2a8;flex:1 1 520px;max-width:720px}
+.sg .hd{font-size:12.5px;color:#6c7b73}
+.sg .n.on{color:#fff;font-weight:600}
+.sg .c{display:grid;grid-template-columns:minmax(0,1fr) 3.2em;gap:8px;align-items:center}
+.sg .t{height:8px;border-radius:4px;background:var(--k2);overflow:hidden}
+.sg .t i{display:block;height:100%;border-radius:4px}
+.sg .v{text-align:right;font-variant-numeric:tabular-nums;color:#fff}
 .bars{display:grid;gap:6px;flex:1 1 360px;max-width:560px}
 .bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.6em;gap:12px;align-items:center;font:14px var(--sans);color:#9fb2a8}
 .bar .t{height:8px;border-radius:4px;background:var(--k2);overflow:hidden}
@@ -346,16 +353,16 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <p class="lede">A toy model first, then the optimized schedules from the paper. Same solver, same endpoints, same NFE.</p>
     <div class="panel" style="margin-bottom:20px">
       <div class="ph">
-        <h3>Toy model: each step's error, carried to the sample</h3>
+        <h3>Toy model: each step's error, at the sample</h3>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <div class="seg" role="group" aria-label="Schedule"><button type="button" data-s="uni" aria-pressed="false">Uniform steps</button><button type="button" data-s="prop" aria-pressed="true">Propagation-aware</button></div>
+          <div class="seg" role="group" aria-label="Schedule"><button type="button" data-s="uni" aria-pressed="false">Uniform</button><button type="button" data-s="loc" aria-pressed="false">Local<span class="wd">-error</span> optimal</button><button type="button" data-s="prop" aria-pressed="true">Propagation-aware</button></div>
           <button class="kbtn" id="replay" type="button"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7a4.5 4.5 0 1 0 1.4-3.3M2.5 1.5v2.6h2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Replay</button>
         </div>
       </div>
-      <div class="fig" id="streamFig"><svg id="stream" role="img" aria-label="Stacked bands, one per sampling step, each widening at every later step"></svg></div>
+      <div class="fig" id="streamFig"><svg id="stream" role="img" aria-label="Local error rate and amplification along the trajectory, the timesteps of the chosen schedule, and one bar per step showing the error it makes and how much later steps grow it"></svg></div>
       <div class="pf">
-        <div class="bars" id="sbars"></div>
-        <p class="note">Illustration with a toy error model, not measured data. Bands are step-local errors; each later step widens them by its propagator.</p>
+        <div class="sg" id="sbars"></div>
+        <p class="note">Toy error model, not measured data. Early errors grow the most, so propagation-aware steps are small there, even though the summed local error goes up.</p>
       </div>
     </div>
     <div class="panel">
@@ -634,36 +641,46 @@ const S=u=>0.35+2.2*Math.exp(-(((u-0.88)/0.1)**2))+0.9*Math.exp(-(((u-0.08)/0.08
 const A=u=>0.6+1.8*Math.exp(-(((u-0.3)/0.18)**2));
 const sm=z=>{const m=Math.max(...z);const e=z.map(v=>Math.exp(v-m));const t=e.reduce((a,b)=>a+b,0);return e.map(v=>v/t)};
 const KK=1.2,N=10;
-function stats(h){const V=[],E=[],nodes=[0];let t=0;for(let j=0;j<h.length;j++){const m=t+h[j]/2;V.push(S(m)*h[j]**2+6*h[j]**4);E.push(Math.expm1(KK*A(m)*h[j])+4*KK*h[j]**2);t+=h[j];nodes.push(t)}const G=[];let g=1;for(let j=h.length-1;j>=0;j--){G[j]=g;g*=1+E[j]}let C=0;V.forEach((v,j)=>C+=v*G[j]*G[j]);return{V,E,G,C,nodes}}
-function opt(iters){const z=new Array(N).fill(0),m=new Array(N).fill(0),v=new Array(N).fill(0),gr=[],f=x=>Math.log(stats(sm(x)).C);for(let it=1;it<=iters;it++){const f0=f(z);for(let i=0;i<N;i++){const zi=z[i];z[i]=zi+1e-5;gr[i]=(f(z)-f0)/1e-5;z[i]=zi}const lr=.08*(1-.9*it/iters);for(let i=0;i<N;i++){m[i]=.9*m[i]+.1*gr[i];v[i]=.999*v[i]+.001*gr[i]**2;z[i]-=lr*(m[i]/(1-.9**it))/(Math.sqrt(v[i]/(1-.999**it))+1e-9)}}return sm(z)}
-const H={uni:new Array(N).fill(1/N),prop:opt(400)};
-const hs={sel:'prop',shown:H.prop.slice(),sweep:1};
-const fs=$('#stream');
+function stats(h){const V=[],E=[],nodes=[0];let t=0;for(let j=0;j<h.length;j++){const m=t+h[j]/2;V.push(S(m)*h[j]**2+6*h[j]**4);E.push(Math.expm1(KK*A(m)*h[j])+4*KK*h[j]**2);t+=h[j];nodes.push(t)}const G=[];let g=1;for(let j=h.length-1;j>=0;j--){G[j]=g;g*=1+E[j]}let C=0,CL=0;V.forEach((v,j)=>{C+=v*G[j]*G[j];CL+=v});return{V,E,G,C,CL,nodes}}
+function opt(iters,loc){const z=new Array(N).fill(0),m=new Array(N).fill(0),v=new Array(N).fill(0),gr=[],f=x=>{const q=stats(sm(x));return Math.log(loc?q.CL:q.C)};for(let it=1;it<=iters;it++){const f0=f(z);for(let i=0;i<N;i++){const zi=z[i];z[i]=zi+1e-5;gr[i]=(f(z)-f0)/1e-5;z[i]=zi}const lr=.08*(1-.9*it/iters);for(let i=0;i<N;i++){m[i]=.9*m[i]+.1*gr[i];v[i]=.999*v[i]+.001*gr[i]**2;z[i]-=lr*(m[i]/(1-.9**it))/(Math.sqrt(v[i]/(1-.999**it))+1e-9)}}return sm(z)}
+const SK=['uni','loc','prop'],H={uni:new Array(N).fill(1/N),loc:opt(400,true),prop:opt(400,false)};
+const SN={uni:'Uniform steps',loc:'Local-error optimal',prop:'Propagation-aware'};
+const hs={sel:'prop',shown:H.prop.slice()};
+const fs=$('#stream'),CJs='#7fd3ea',CDs='#d8ef7a';
+const ampMax=Math.max(...SK.map(k=>{const q=stats(H[k]);return Math.max(...q.V.map((v,j)=>Math.sqrt(v)*q.G[j]))}));
+const US=[];for(let i=0;i<=120;i++)US.push(i/120);const maxS=Math.max(...US.map(S)),maxA=Math.max(...US.map(A));
 function drawStream(){
   const W=fs.clientWidth,Ht=fs.clientHeight;if(!W)return;
-  const nar=W<520,L=nar?14:40,R=nar?14:120,top=26,bot=Ht-40,pw=W-L-R,ph=bot-top,X=u=>L+u*pw;
-  const s=stats(hs.shown),a=s.V.map(Math.sqrt);
-  const fin=h=>{const q=stats(h);return q.V.reduce((acc,V,j)=>acc+Math.sqrt(V)*q.G[j],0)};
-  const sc=ph/Math.max(fin(H.uni),fin(H.prop));
-  const th=[];for(let j=0;j<N;j++){const r=new Array(N+1).fill(0);r[j+1]=a[j];for(let i=j+2;i<=N;i++)r[i]=r[i-1]*(1+s.E[i-1]);th.push(r)}
-  const base=new Array(N+1).fill(0);let o=`<defs><clipPath id="sw"><rect x="0" y="0" width="${(L+pw*hs.sweep).toFixed(1)}" height="${Ht}"/></clipPath></defs>`;
-  for(let i=0;i<=N;i++){const x=X(s.nodes[i]).toFixed(1);o+=`<line x1="${x}" x2="${x}" y1="${top}" y2="${bot}" stroke="#16231d"/><circle cx="${x}" cy="${bot+12}" r="3" fill="${hs.sel==='prop'?'#4be3a1':'#8fa499'}"/>`}
-  o+='<g clip-path="url(#sw)">';
-  for(let j=0;j<N;j++){const t=j/(N-1),col=`hsl(${152+t*6} ${74-t*30}% ${62-t*40}%)`;let p='';for(let i=j;i<=N;i++)p+=`${i===j?'M':'L'}${X(s.nodes[i]).toFixed(1)},${(bot-(base[i]+th[j][i])*sc).toFixed(1)}`;for(let i=N;i>=j;i--)p+=`L${X(s.nodes[i]).toFixed(1)},${(bot-base[i]*sc).toFixed(1)}`;o+=`<path d="${p}Z" fill="${col}" stroke="#08100c" stroke-width=".8"/>`;for(let i=0;i<=N;i++)base[i]+=th[j][i]}
-  o+='</g>';
-  if(hs.sweep<1){const sx=(L+pw*hs.sweep).toFixed(1);o+=`<line x1="${sx}" x2="${sx}" y1="${top-8}" y2="${bot}" stroke="#4be3a1" stroke-width="2"/>`}
-  o+=`<line x1="${L}" x2="${L+pw}" y1="${bot}" y2="${bot}" stroke="#2a3a32"/><text x="${L}" y="${bot+32}">noise</text><text x="${L+pw}" y="${bot+32}" text-anchor="end">data</text>`;
-  if(!nar&&hs.sweep>=1)o+=`<text x="${L+pw+12}" y="${Math.max(top+12,bot-base[N]*sc+4)}" style="fill:#fff">at the sample</text>`;
+  const nar=W<600,L=nar?16:40,R=nar?16:196,top=nar?50:30,bot=Ht-40,pw=W-L-R,ph=bot-top,X=u=>L+u*pw;
+  const c1=top,c2=top+ph*.24,ny=c2+22,b1=ny+22,s=stats(hs.shown),f1=v=>v.toFixed(1);
+  let o='';
+  for(let i=0;i<=N;i++){const x=f1(X(s.nodes[i]));o+=`<line x1="${x}" x2="${x}" y1="${c1-4}" y2="${bot}" stroke="#16231d"/>`}
+  const curve=(fn,mx,col)=>`<polyline points="${US.map(u=>`${f1(X(u))},${f1(c2-fn(u)/mx*(c2-c1))}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-opacity=".9"/>`;
+  o+=curve(S,maxS,CDs)+curve(A,maxA,CJs);
+  for(let i=0;i<=N;i++)o+=`<circle cx="${f1(X(s.nodes[i]))}" cy="${ny}" r="3.4" fill="#fff"/>`;
+  const sc=(bot-b1)/ampMax;
+  for(let j=0;j<N;j++){const x0=X(s.nodes[j])+1.5,w=Math.max(1.5,X(s.nodes[j+1])-X(s.nodes[j])-3),a=Math.sqrt(s.V[j])*sc,t=a*s.G[j];
+    o+=`<rect x="${f1(x0)}" y="${f1(bot-t)}" width="${f1(w)}" height="${f1(t)}" rx="2" fill="${CJs}" fill-opacity=".8"/><rect x="${f1(x0)}" y="${f1(bot-a)}" width="${f1(w)}" height="${f1(a)}" rx="1.5" fill="${CDs}"/>`;
+    if(w>30)o+=`<text x="${f1(x0+w/2)}" y="${f1(bot-t-7)}" text-anchor="middle" style="font-size:11.5px;fill:#9fb2a8">×${s.G[j].toFixed(1)}</text>`}
+  o+=`<line x1="${L}" x2="${L+pw}" y1="${bot}" y2="${bot}" stroke="#2a3a32"/><text x="${L}" y="${bot+28}">noise</text><text x="${L+pw}" y="${bot+28}" text-anchor="end">data</text>`;
+  const key=(x,y,c,t,bar)=>`<rect x="${x}" y="${y-(bar?6:1.5)}" width="12" height="${bar?10:3}" rx="1.5" fill="${c}"/><text x="${x+18}" y="${y+3}">${t}</text>`;
+  if(nar){o+=key(L,top-30,CDs,'local error rate',false)+key(L+W*.46,top-30,CJs,'amplification',false)+key(L,top-12,CDs,'error made',true)+key(L+W*.46,top-12,CJs,'growth from later steps',true)}
+  else{const xr=L+pw+14;
+    o+=`<text x="${f1(X(.88)-pw*.07)}" y="${f1(c1+10)}" text-anchor="end" style="fill:${CDs}">local error rate</text><text x="${f1(X(.3)+pw*.075)}" y="${f1(c1+6)}" style="fill:${CJs}">amplification</text>`;
+    o+=`<text x="${xr}" y="${f1(ny+4)}" style="fill:#9fb2a8">timesteps</text>`;
+    const ym=(b1+bot)/2;o+=key(xr,ym-30,CJs,'growth from later steps',true)+key(xr,ym-8,CDs,'error the step makes',true)+`<text x="${xr}" y="${f1(ym+22)}" style="fill:#6c7b73;font-size:12px">bar = one step, at the sample</text>`}
   fs.innerHTML=o;
 }
-function sbars(){const C={uni:stats(H.uni).C,prop:stats(H.prop).C};$('#sbars').innerHTML=[['uni','Uniform steps','#8fa499'],['prop','Propagation-aware','#4be3a1']].map(([k,n,c])=>`<div class="bar"><span>${n}</span><span class="t"><i style="width:${(C[k]/C.uni*100).toFixed(1)}%;background:${c}"></i></span><span class="v">${(C[k]/C.uni).toFixed(2)}×</span></div>`).join('')}
-let sAnim=0;
-function sweep(){if(RM){hs.sweep=1;drawStream();return}cancelAnimationFrame(sAnim);const t0=performance.now();const st=n=>{const t=Math.min(1,(n-t0)/2600);hs.sweep=1-(1-t)**2;drawStream();if(t<1)sAnim=requestAnimationFrame(st)};sAnim=requestAnimationFrame(st)}
-function showS(k){hs.sel=k;document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));const from=hs.shown.slice(),to=H[k];if(RM){hs.shown=to.slice();drawStream();return}cancelAnimationFrame(sAnim);hs.sweep=1;const t0=performance.now();const st=n=>{let t=Math.min(1,(n-t0)/600);t=1-(1-t)**3;hs.shown=from.map((v,i)=>v+(to[i]-v)*t);drawStream();if(t<1)sAnim=requestAnimationFrame(st)};sAnim=requestAnimationFrame(st)}
-document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>showS(b.dataset.s)));
-$('#replay').addEventListener('click',sweep);
+function sbars(){const Q={};SK.forEach(k=>Q[k]=stats(H[k]));const u=Q.uni,mL=Math.max(...SK.map(k=>Q[k].CL/u.CL)),mC=Math.max(...SK.map(k=>Q[k].C/u.C));
+  const cell=(r,m,c)=>`<span class="c"><span class="t"><i style="width:${(r/m*100).toFixed(1)}%;background:${c}"></i></span><span class="v">${r.toFixed(2)}×</span></span>`;
+  $('#sbars').innerHTML=`<span></span><span class="hd">sum of local errors</span><span class="hd">error at the sample</span>`+SK.map(k=>`<span class="n${k===hs.sel?' on':''}">${SN[k]}</span>${cell(Q[k].CL/u.CL,mL,CDs)}${cell(Q[k].C/u.C,mC,CJs)}`).join('')}
+let sAnim=0,sCyc=0;
+function showS(k,dur=650){hs.sel=k;document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));sbars();const from=hs.shown.slice(),to=H[k];if(RM){hs.shown=to.slice();drawStream();return}cancelAnimationFrame(sAnim);const t0=performance.now();const st=n=>{let t=Math.min(1,(n-t0)/dur);t=1-(1-t)**3;hs.shown=from.map((v,i)=>v+(to[i]-v)*t);drawStream();if(t<1)sAnim=requestAnimationFrame(st)};sAnim=requestAnimationFrame(st)}
+function cycle(){clearTimeout(sCyc);if(RM){showS('prop');return}let i=0;const go=()=>{showS(SK[i],i?800:300);if(++i<SK.length)sCyc=setTimeout(go,2000)};go()}
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>{clearTimeout(sCyc);showS(b.dataset.s)}));
+$('#replay').addEventListener('click',cycle);
 const ro1=new ResizeObserver(drawStream);ro1.observe(fs);
-sbars();if(!RM)hs.sweep=0;drawStream();whenSeen(fs,sweep);
+sbars();drawStream();whenSeen(fs,cycle);
 
 /* key numbers (Table 1) */
 const STATS=[[-24.2,'FID, CIFAR-10','6 NFE: 36.97 → 28.02 vs Karras'],[-22.8,'FID, ImageNet 64','6 NFE: 41.09 → 31.71 vs Karras'],[-17.1,'FD-DINOv2, EDM2','5 NFE: 614.35 → 509.59 vs Karras'],[10.7,'GenEval, FLUX.1-dev','4 NFE: 0.332 → 0.368 vs uniform']];
