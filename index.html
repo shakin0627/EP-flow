@@ -78,6 +78,9 @@ svg text{font:13px var(--sans);fill:#8fa499}
 .dfin{color:#9fb2a8;opacity:.4;transition:opacity .4s;font-size:15px}
 .dfin.on{opacity:1}
 .dfin .katex{font-size:1.15em;color:#fff}
+.dlab{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;padding:2px 7px;text-shadow:0 0 2px #08100c,0 0 4px #08100c,0 0 8px #08100c,0 0 12px #08100c;white-space:nowrap;font:13px/1.3 var(--sans);opacity:0}
+.lb .katex{font-size:1.38em}
 .kick{font:600 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--g);margin-bottom:12px}
 .oq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .qc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 28px 24px;display:flex;flex-direction:column;position:relative;overflow:hidden}
@@ -227,7 +230,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
           <button class="kbtn" id="dplay" type="button">Pause</button>
         </div>
       </div>
-      <div class="fig" id="driftFig"><svg id="drift" role="img" aria-label="An exact trajectory and a sampler trajectory. At each step the previous deviation is carried forward by the propagator, then two forcing terms push the sampler further off."></svg></div>
+      <div class="fig" id="driftFig"><svg id="drift" role="img" aria-label="An exact trajectory and a sampler trajectory. At each step the previous deviation is carried forward by the propagator, then two forcing terms push the sampler further off."></svg><div class="dlab" id="dlab" aria-hidden="true"></div></div>
       <div class="pf">
         <div class="dchips"><span class="dc" data-p="0"><b>1</b>propagate \(P_i\,e_{i-1}\)</span><span class="dc" data-p="1"><b>2</b>add \(f_i^{\mathrm{disc}}\)</span><span class="dc" data-p="2"><b>3</b>add \(f_i^{\eta}\)</span></div>
         <div class="dfin" id="dfin"></div>
@@ -415,8 +418,29 @@ function dGeo(){
 const CJ='#7fd3ea',CD='#d8ef7a',CE='#4be3a1',CS='#c4d3cb';
 const pt=p=>`${p[0].toFixed(1)},${p[1].toFixed(1)}`;
 function arrow(a,b,c,op=1,w=2.4){const d=[b[0]-a[0],b[1]-a[1]],L=vn(d);if(L<2)return'';const u=[d[0]/L,d[1]/L],hl=Math.min(9,L*.6),bs=vadd(b,u,-hl),n=[-u[1],u[0]];return`<g opacity="${op.toFixed(2)}"><line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${bs[0].toFixed(1)}" y2="${bs[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M${pt(b)}L${pt(vadd(bs,n,hl*.5))}L${pt(vadd(bs,n,-hl*.5))}Z" fill="${c}"/></g>`}
-function lab(a,b,c,html,op=1,sd=1){const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],d=[b[0]-a[0],b[1]-a[1]],L=vn(d)||1;let n=[d[1]/L,-d[0]/L];if(n[0]*sd<0)n=[-n[0],-n[1]];const q=vadd(m,n,16);return`<text x="${q[0].toFixed(1)}" y="${(q[1]+4).toFixed(1)}" style="fill:${c};font-size:14px" opacity="${op.toFixed(2)}">${html}</text>`}
-const SUP=(b,s)=>`<tspan font-style="italic">${b}</tspan><tspan dy="-6" font-size="10">${s}</tspan><tspan dy="6"> </tspan>`;
+/* math labels: KaTeX in an HTML layer over the SVG, placed clear of each other and of the lines */
+const dlab=$('#dlab'),LB={};
+[['pe',String.raw`P_i\,e_{i-1}`,CJ],['fd',String.raw`f_i^{\mathrm{disc}}`,CD],['fe',String.raw`f_i^{\eta}`,CE],['se',String.raw`\textstyle\sum_j\Gamma_j\,f_j^{\eta}`,CE],['sd',String.raw`\textstyle\sum_j\Gamma_j\,f_j^{\mathrm{disc}}`,CD],['ex',String.raw`x^*`,'#fff','exact trajectory'],['sa',String.raw`\tilde x`,CS,'sampler']].forEach(([k,t,c,w])=>{const el=document.createElement('div');el.className='lb';el.style.color=c;if(w){const sw=document.createElement('span');sw.textContent=w+' ';el.appendChild(sw)}const m=document.createElement('span');try{katex.render(t,m,{throwOnError:false})}catch(e){m.textContent=t}el.appendChild(m);dlab.appendChild(el);LB[k]={el,w:0,h:0,ci:-1}});
+function lbMeasure(){for(const k in LB){const L=LB[k];L.w=L.el.offsetWidth;L.h=L.el.offsetHeight}}
+const segPts=(a,b,n=10)=>{const r=[];for(let i=0;i<=n;i++)r.push([a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]);return r};
+const DIRS8=[[0,-1],[1,-1],[-1,-1],[1,0],[-1,0],[1,1],[0,1],[-1,1]];
+function lbPlace(items,obst){
+  const G=dst.G,box=[],seen=new Set(),ov=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+  for(const it of items){
+    const L=LB[it.k];if(!L.w)lbMeasure();const w=L.w,h=L.h,cs=[];seen.add(it.k);
+    if(it.seg){const[a,b]=it.seg,d=[b[0]-a[0],b[1]-a[1]],len=vn(d)||1,u=[d[0]/len,d[1]/len];for(const t of[.5,.32,.68,.15,.85])for(const sg of[1,-1]){const n=[-u[1]*sg,u[0]*sg],off=9+Math.abs(n[0])*w/2+Math.abs(n[1])*h/2;cs.push([a[0]+d[0]*t+n[0]*off,a[1]+d[1]*t+n[1]*off])}}
+    else for(const[dx,dy]of(it.dirs||DIRS8))cs.push([it.pt[0]+dx*(w/2+10),it.pt[1]+dy*(h/2+10)]);
+    let best=null,bs=1e18,bi=0;
+    cs.forEach((c,i)=>{const b=[c[0]-w/2,c[1]-h/2,c[0]+w/2,c[1]+h/2];let sc=i*4-(i===L.ci?25:0);
+      for(const q of box)sc+=ov(b,q)*60;
+      if(b[0]<4||b[1]<4||b[2]>G.W-4||b[3]>G.H-4)sc+=6e4;
+      for(const p of obst)if(p[0]>b[0]-2&&p[0]<b[2]+2&&p[1]>b[1]-2&&p[1]<b[3]+2)sc+=300;
+      if(it.lens){const[cx,cy,r]=it.lens;for(const x of[b[0],b[2]])for(const y of[b[1],b[3]])if(Math.hypot(x-cx,y-cy)>r)sc+=250}
+      if(sc<bs){bs=sc;best=b;bi=i}});
+    L.ci=bi;box.push(best);L.el.style.transform=`translate(${best[0].toFixed(1)}px,${best[1].toFixed(1)}px)`;L.el.style.opacity=it.op.toFixed(2);
+  }
+  for(const k in LB)if(!seen.has(k)){LB[k].el.style.opacity='0';LB[k].ci=-1}
+}
 function dDraw(){
   const G=dst.G;if(!G)return;const{X,ex,FD,FE,dD,dE,M,L,top,bot,W,nar}=G;
   const mE=dst.m==='disc'?0:1,mD=dst.m==='eta'?0:1;
@@ -424,7 +448,7 @@ function dDraw(){
   const T=dst.T,inSteps=T<DN*SD,k=inSteps?Math.floor(T/SD)+1:DN,fr=inSteps?(T%SD)/SD:1,fin=inSteps?-1:Math.min(1,(T-DN*SD)/FIN);
   const E=(x,a,b)=>{const y=Math.min(1,Math.max(0,(x-a)/(b-a)));return 1-(1-y)**3};
   const pa=E(fr,0,.28),pb=E(fr,.3,.52),pc=E(fr,.54,.76),pd=E(fr,.8,.98),done=inSteps?k-1:DN;
-  let o='';
+  let o='';const LI=[],OB=[];
   for(let i=0;i<=DN;i++){const x=X[i][0].toFixed(1);o+=`<line x1="${x}" x2="${x}" y1="${top-14}" y2="${G.pb+8}" stroke="#121f19"/>`}
   if(dst.m!=='both'){const g=[];for(let i=0;i<=DN;i++)g.push(pt(vadd(X[i],vadd(dD[i],dE[i]))));o+=`<polyline points="${g.join(' ')}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.6" stroke-dasharray="3 5"/>`}
   o+=`<polyline points="${ex.map(pt).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="2.6" stroke-linecap="round"/>`;
@@ -448,28 +472,31 @@ function dDraw(){
     if(mD&&pb>0)q+=arrow(mp(t1),mp(vadd(t1,fd,pb)),CD,1,3.2);
     if(mE&&pc>0)q+=arrow(mp(t2),mp(vadd(t2,fe,pc)),CE,1,3.2);
     q+=`<circle cx="${mp(t1)[0].toFixed(1)}" cy="${mp(t1)[1].toFixed(1)}" r="3" fill="${CJ}"/></g>`;
-    if(pa>.6&&vn(pp)>1){const u=[pp[0]/vn(pp),pp[1]/vn(pp)],m1=mp(t1),mm=[m1[0]-u[0]*lr*.45,m1[1]-u[1]*lr*.45];let n=[-u[1],u[0]];if((lc[0]-mm[0])*n[0]+(lc[1]-mm[1])*n[1]<0)n=[-n[0],-n[1]];const lp=vadd(mm,n,22);q+=`<text x="${lp[0].toFixed(1)}" y="${(lp[1]+4).toFixed(1)}" text-anchor="middle" style="fill:${CJ};font-size:14px"><tspan font-style="italic">P</tspan><tspan dy="4" font-size="10">i</tspan><tspan dy="-4" font-style="italic">e</tspan><tspan dy="4" font-size="10">i−1</tspan></text>`}
-    if(mD&&pb>.4)q+=lab(mp(t1),mp(t2),CD,SUP('f','disc'),1,-1);
-    if(mE&&pc>.4)q+=lab(mp(t2),mp(vadd(t2,fe)),CE,SUP('f','η'),1,1);
+    const LS=[lc[0],lc[1],lr+4],sPE=(()=>{const b=mp(vadd(base,pp,pa)),L0=vn(pp)||1,u=[pp[0]/L0,pp[1]/L0];return[vadd(b,u,-Math.min(lr*.85,z*L0*pa)),b]})(),sFD=[mp(t1),mp(vadd(t1,fd,pb))],sFE=[mp(t2),mp(vadd(t2,fe,pc))];
+    OB.push(...segPts(...sPE),...(mD?segPts(...sFD):[]),...(mE?segPts(...sFE):[]));
+    const rp=x=>Math.min(1,Math.max(0,x/.2));if(pa>.5&&vn(pp)>1)LI.push({k:'pe',seg:sPE,lens:LS,op:lo*rp(pa-.5)});
+    if(mD&&pb>.35)LI.push({k:'fd',seg:sFD,lens:LS,op:lo*rp(pb-.35)});
+    if(mE&&pc>.35)LI.push({k:'fe',seg:sFE,lens:LS,op:lo*rp(pc-.35)});
     q+=`<text x="${(lc[0]-lr-12).toFixed(1)}" y="${(lc[1]-6).toFixed(1)}" text-anchor="end" style="font-size:12px">step ${k}</text><text x="${(lc[0]-lr-12).toFixed(1)}" y="${(lc[1]+12).toFixed(1)}" text-anchor="end" style="font-size:12px">up close ×${z.toFixed(1)}</text></g>`;
     o+=q;
     if(pd>=1)o+=`<circle cx="${S(k)[0].toFixed(1)}" cy="${S(k)[1].toFixed(1)}" r="4.6" fill="#08100c" stroke="${CS}" stroke-width="2"/>`;
   }else{
     const base=X[DN],vE=mE?dE[DN]:[0,0],vD=mD?dD[DN]:[0,0],e1=E(fin,0,.45),e2=E(fin,.5,.95),t1=vadd(base,vE);
-    if(mE)o+=arrow(base,vadd(base,vE,e1),CE,1,3)+(e1>.5?lab(base,t1,CE,`Σ Γ<tspan dy="4" font-size="10">j</tspan><tspan dy="-4"> </tspan>${SUP('f','η')}`):'');
-    if(mD)o+=arrow(t1,vadd(t1,vD,e2),CD,1,3)+(e2>.5?lab(t1,vadd(t1,vD),CD,`Σ Γ<tspan dy="4" font-size="10">j</tspan><tspan dy="-4"> </tspan>${SUP('f','disc')}`,1,-1):'');
+    if(mE){o+=arrow(base,vadd(base,vE,e1),CE,1,3);OB.push(...segPts(base,t1));if(e1>.5)LI.push({k:'se',seg:[base,t1],op:Math.min(1,(e1-.5)/.2)})}
+    if(mD){const t2=vadd(t1,vD);o+=arrow(t1,vadd(t1,vD,e2),CD,1,3);OB.push(...segPts(t1,t2));if(e2>.5)LI.push({k:'sd',seg:[t1,t2],op:Math.min(1,(e2-.5)/.2)})}
   }
-  const mid=ex[84];o+=`<text x="${mid[0].toFixed(1)}" y="${(mid[1]-14).toFixed(1)}" text-anchor="end" style="fill:#fff">exact trajectory <tspan font-style="italic">x</tspan>*</text>`;
-  const sl=sp[sp.length-1];if(done>=3)o+=`<text x="${(sl[0]+10).toFixed(1)}" y="${(sl[1]+22).toFixed(1)}" style="fill:${CS}">sampler <tspan font-style="italic">x̃</tspan></text>`;
+  OB.push(...ex.filter((_,i)=>i%2===0));for(let i=1;i<sp.length;i++)OB.push(...segPts(sp[i-1],sp[i],8));
+  LI.push({k:'ex',pt:ex[84],dirs:[[-1,-1],[0,-1],[-1,0],[1,-1]],op:1});
+  const sl=sp[sp.length-1];if(done>=3)LI.push({k:'sa',pt:sl,dirs:[[1,1],[0,1],[-1,1],[1,0]],op:1});
   o+=`<text x="${X[0][0].toFixed(1)}" y="${(G.pb+30).toFixed(1)}" text-anchor="${nar?'start':'middle'}">noise</text><text x="${X[DN][0].toFixed(1)}" y="${(G.pb+30).toFixed(1)}" text-anchor="${nar?'end':'middle'}">data</text>`;
   o+=`<text x="${W-G.R+(nar?0:20)}" y="${top-18}" text-anchor="${nar?'end':'start'}" style="fill:#9fb2a8">${inSteps?`step ${k} of ${DN}`:'error at the sample'}</text>`;
-  dz.innerHTML=o;
+  dz.innerHTML=o;lbPlace(LI,OB);
   const phs=inSteps?(fr<.3?0:fr<.54?1:fr<.8?2:-1):3;
   if(phs!==dst.ph){dst.ph=phs;document.querySelectorAll('.dc').forEach(c=>c.classList.toggle('on',+c.dataset.p===phs));$('#dfin').classList.toggle('on',phs===3)}
 }
 katex.render(String.raw`e_N=\textstyle\htmlClass{k-eta}{\sum_j\Gamma_j f_j^{\eta}}+\htmlClass{k-del}{\sum_j\Gamma_j f_j^{\mathrm{disc}}}`,$('#dfin'),{throwOnError:false,trust:c=>c.command==='\\htmlClass'});
 function dTick(n){const dt=dst.last?Math.min(100,n-dst.last):0;dst.last=n;if(dst.vis){if(dst.run){dst.T+=dt;if(dst.T>=TOT)dst.T=0}dDraw()}requestAnimationFrame(dTick)}
-const ro0=new ResizeObserver(()=>{dst.G=dGeo();dDraw()});ro0.observe(dz);
+const ro0=new ResizeObserver(()=>{dst.G=dGeo();lbMeasure();dDraw()});if(document.fonts)document.fonts.ready.then(()=>{lbMeasure();dDraw()});ro0.observe(dz);
 if(io)new IntersectionObserver(es=>{dst.vis=es[0].isIntersecting}).observe(dz);
 if(!RM)requestAnimationFrame(dTick);
 $('#dmode').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;dst.m=b.dataset.d;document.querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(!RM){dst.T=0;dst.run=true;$('#dplay').textContent='Pause'}dst.ph=-2;dDraw()});
