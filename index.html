@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Explicit Error Propagation for Improving Timestep Scheduling of Generative Models</title>
+<meta name="claude:search" content="Project page for EP-Flow, a timestep-scheduling method for diffusion and flow samplers that models how each step's error is amplified by later steps. White page with black animated panels: a trajectory-drift animation with propagator and forcing arrows, a step-by-step equation derivation, open research questions, schedule shifts from real data, animated result dumbbells and a before-and-after image slider. Also called an academic paper website or research demo.">
+<link rel="stylesheet" href="katex/katex.min.css">
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2190-2193,U+2212,U+2248}
+@font-face{font-family:Inter;src:url(fonts/inter-greek-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0370-03FF}
+@font-face{font-family:"Source Serif 4";src:url(fonts/source-serif-4-latin-opsz-normal.woff2) format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Source Serif 4";src:url(fonts/source-serif-4-latin-opsz-italic.woff2) format("woff2");font-weight:200 900;font-style:italic;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap}
+/* VOICE   research project page: calm white paper, the mechanism shown moving on black instruments
+   IDEA    a lab notebook page with oscilloscope inserts: every idea is a small black screen with a green trace
+   PICTURE a sampler drifting off the exact path, pushed by propagated error and two forcings; error streams; an equation that rewrites itself; real schedules sliding
+   COLOUR  white ground, near-black ink, deep jade #0b7a52 on paper, mint #4be3a1 on black panels
+   TYPE    Source Serif 4 (optical sizes) for headings and text, Inter only for controls and chart labels, JetBrains Mono code
+   LAYOUT  title band, then alternating paper text and full-width black panels; phone stacks every grid */
+:root{color-scheme:light;--bg:#fff;--ink:#0c1411;--mut:#5d6b64;--line:#e5ebe8;--soft:#f4f8f6;--g:#0b7a52;--gt:#e7f4ee;--k:#08100c;--k2:#101b16;--kl:#1d2c25;--m:#4be3a1;--m2:#1f7a52;--kg:#6c7b73;--kt:#dfeee6;--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--serif);font-optical-sizing:auto;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:var(--g);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--g);outline-offset:3px;border-radius:6px}
+img{max-width:100%;display:block}
+.wrap{max-width:1180px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.012em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,4.6vw,58px);max-width:25ch;font-weight:600;letter-spacing:-.018em}
+h2{font-size:clamp(28px,3.2vw,40px);margin-bottom:10px;font-weight:560}
+h3{font-size:20px;letter-spacing:-.005em;margin-bottom:6px}
+p{margin:0 0 12px;max-width:64ch}
+.lede{color:var(--mut);font-size:19px;margin-bottom:26px}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+nav.top{background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 max(5vw,16px);z-index:20}
+@media(min-width:900px){nav.top{position:sticky;top:0}}
+.navrow{display:flex;align-items:center;gap:20px;height:58px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);font:600 19px var(--serif);white-space:nowrap}
+.nl{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.nl a{flex:none;color:var(--mut);font:14.5px var(--sans);padding:8px 11px;border-radius:8px}
+.nl a:hover{color:var(--ink);background:var(--soft);text-decoration:none}
+.venue{display:inline-flex;align-items:center;gap:8px;font:500 13.5px var(--sans);color:var(--g);background:var(--gt);border-radius:999px;padding:5px 13px;margin-bottom:20px}
+.venue i{width:7px;height:7px;border-radius:50%;background:var(--g)}
+.meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px 56px;margin-top:28px;align-items:end}
+.authors{font-size:19px;font-style:italic;margin:0}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:500 15px var(--sans);cursor:pointer}
+.btn:hover{border-color:var(--ink);text-decoration:none}
+.btn.pri{background:var(--k);border-color:var(--k);color:#fff}
+.btn.pri:hover{background:#1c2a23}
+.tldr{font-size:20px;line-height:1.5;margin:0;color:#24302b;max-width:none}
+.tldr b{color:var(--g);font-weight:600}
+.panel{background:var(--k);color:var(--kt);border-radius:20px;overflow:hidden;position:relative}
+.ph{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding:18px 22px 0}
+.ph h3{color:#fff;margin:0;font-size:19px}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--k2);border:1px solid var(--kl);border-radius:22px;padding:3px}
+.seg button{min-height:38px;padding:0 14px;border:0;border-radius:999px;background:none;color:#9fb2a8;font:500 14px var(--sans);cursor:pointer;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--m);color:#04130b}
+.kbtn{min-height:38px;padding:0 14px;border:1px solid var(--kl);border-radius:999px;background:var(--k2);color:var(--kt);font:500 14px var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.kbtn:hover{border-color:var(--m)}
+.fig{position:relative;min-height:340px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px var(--sans);fill:#8fa499}
+#streamFig{min-height:380px}
+#driftFig{min-height:440px}
+.dchips{display:flex;flex-wrap:wrap;gap:8px}
+.dc{display:inline-flex;align-items:center;gap:8px;padding:5px 13px 5px 5px;border-radius:999px;border:1px solid var(--kl);background:var(--k2);font:14px var(--sans);color:#7f9389;transition:color .25s,border-color .25s,box-shadow .25s}
+.dc b{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--kl);color:#9fb2a8;font-size:12px;transition:background .25s,color .25s}
+.dc .katex{font-size:1.08em}
+.dc[data-p="0"]{--c:#7fd3ea}.dc[data-p="1"]{--c:#d8ef7a}.dc[data-p="2"]{--c:#4be3a1}
+.dc .katex{color:var(--c)}
+.dc.on{color:#fff;border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 18%,transparent)}
+.dc.on b{background:var(--c);color:#04130b}
+.dfin{color:#9fb2a8;opacity:.4;transition:opacity .4s;font-size:15px}
+.dfin.on{opacity:1}
+.dfin .katex{font-size:1.15em;color:#fff}
+.kick{font:600 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--g);margin-bottom:12px}
+.oq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.qc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 28px 24px;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.qc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--g);transform:scaleY(.25);transform-origin:top;transition:transform .5s}
+.qc:hover::before{transform:none}
+.qn{font:italic 500 34px/1 var(--serif);color:var(--g);margin-bottom:14px}
+.qc h3{font-size:clamp(22px,2.2vw,26px);line-height:1.18;margin-bottom:12px}
+.qc p{color:#3d4a44;font-size:17px;flex:1}
+.qf{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-top:8px;padding-top:14px;border-top:1px solid var(--line);font-size:16px;color:#24302b}
+.qf .qh{font:600 11.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--g)}
+.pf{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between;padding:4px 22px 20px}
+.bars{display:grid;gap:6px;flex:1 1 360px;max-width:560px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.6em;gap:12px;align-items:center;font:14px var(--sans);color:#9fb2a8}
+.bar .t{height:8px;border-radius:4px;background:var(--k2);overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:4px;transition:width .5s}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;color:#fff}
+.note{font-size:14px;font-style:italic;color:#7f9389;margin:0;max-width:34em}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stat{border-top:2px solid var(--ink);padding-top:14px}
+.stat .num{font:560 clamp(38px,4.4vw,52px)/1 var(--serif);letter-spacing:-.015em;font-variant-numeric:lining-nums tabular-nums;color:var(--g);font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat .lab{font-weight:600;margin-top:10px;font-size:18px}
+.stat .sub{color:var(--mut);font:13.5px var(--sans);font-variant-numeric:tabular-nums}
+.eqbox{min-height:250px;display:flex;align-items:center;justify-content:center;padding:18px 22px;overflow-x:auto;cursor:pointer}
+.stage{opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s;color:#fff}
+.stage.in{opacity:1;transform:none}
+.eqbox .katex{font-size:1.32em}
+.eqbox .katex-display{margin:0}
+.add{display:inline-block;border-radius:8px;background:rgba(75,227,161,.13);box-shadow:0 0 0 1px rgba(75,227,161,.35);padding:2px 4px}
+.stage.in .add{animation:pop .7s cubic-bezier(.2,.9,.3,1.3) both}
+.stage.in .a2{animation-delay:.55s}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:none}}
+.k-eta{color:#4be3a1}
+.k-eta2{color:#9df0c8}
+.k-del{color:#d8ef7a}
+.k-jac{color:#7fd3ea}
+.stage.in .k-eta,.stage.in .k-eta2,.stage.in .k-del,.stage.in .k-jac{animation:fadein .6s both}
+.stage.in .k-del{animation-delay:.35s}
+.stage.in .k-jac{animation-delay:.7s}
+.stage.in .k-eta2{animation-delay:.2s}
+@keyframes fadein{0%{opacity:0;filter:blur(3px)}100%{opacity:1;filter:none}}
+.player{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:0 22px 20px}
+.dots{display:flex;flex-wrap:wrap;gap:6px}
+.dots button{width:32px;height:32px;border-radius:50%;border:1px solid var(--kl);background:var(--k2);color:#9fb2a8;font:600 12px var(--sans);cursor:pointer;padding:0}
+.dots button[aria-current=true]{background:var(--m);border-color:var(--m);color:#04130b}
+#scap{flex:1 1 280px;margin:0;color:#c9dbd1;font-size:17px;min-height:2.6em;max-width:none}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.card .mini{background:var(--k);aspect-ratio:16/8.5;position:relative}
+.card .mini svg{position:absolute;inset:0;width:100%;height:100%}
+.card .body{padding:18px 20px 20px}
+.card .body p{color:var(--mut);font-size:16.5px;margin:0}
+.card .eq{margin:6px 0 10px;overflow-x:auto;overflow-y:hidden}
+.card .katex{font-size:1.02em}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.fact{background:var(--soft);border-radius:999px;padding:8px 16px;font-size:16px}
+.fact b{color:var(--g)}
+#ladFig{min-height:300px}
+.chip{display:inline-flex;gap:8px;align-items:baseline;background:var(--k2);border:1px solid var(--kl);border-radius:999px;padding:7px 14px;font:14px var(--sans);color:#9fb2a8;white-space:nowrap}
+.chip b{color:var(--m);font-variant-numeric:tabular-nums}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+.tabs button{min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--mut);font:500 14.5px var(--sans);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.dp{border:1px solid var(--line);border-radius:16px;padding:18px 20px 14px;background:#fff}
+.dp h3{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 10px;font-size:18px;margin-bottom:12px}
+.dp h3 span{font:500 12.5px var(--sans);color:var(--mut);white-space:nowrap}
+.dr{font-family:var(--sans);display:grid;grid-template-columns:4.2em minmax(0,1fr) 8.6em;gap:12px;align-items:center;min-height:36px}
+.dr .n{font-size:14px;color:var(--mut);white-space:nowrap}
+.trk{position:relative;height:18px}
+.trk::before{content:"";position:absolute;left:0;right:0;top:8px;height:2px;background:var(--line);border-radius:1px}
+.trk .ln{position:absolute;top:7px;height:4px;border-radius:2px;background:var(--g);transform:scaleX(0);transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+.trk .ln.bad{background:#b9c3be}
+.trk .b0,.trk .b1{position:absolute;top:2px;width:14px;height:14px;margin-left:-7px;border-radius:50%}
+.trk .b0{border:2px solid #9aa7a0;background:#fff}
+.trk .b1{background:var(--g);box-shadow:0 0 0 3px #fff;left:var(--f);transition:left .9s cubic-bezier(.3,.7,.2,1)}
+.trk .b1.bad{background:#7f8c86}
+.dp.on .trk .ln{transform:scaleX(1)}
+.dp.on .trk .b1{left:var(--t)}
+.dr .v{text-align:right;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
+.dr .v b{color:var(--ink);font-weight:600}
+.dp .ax{font-family:var(--sans);display:flex;justify-content:space-between;font-size:12px;color:#8a9790;margin:2px calc(8.6em + 12px) 0 calc(4.2em + 12px)}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 18px;font:14px var(--sans);color:var(--mut);margin-top:14px}
+.lgd span{display:inline-flex;align-items:center;gap:7px}
+.lgd i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.sgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start}
+.cmp{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:var(--k);--x:50%;user-select:none}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp .top{clip-path:inset(0 0 0 var(--x))}
+.cmp .hd{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.2);pointer-events:none}
+.cmp .hd::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.cmp .tag{position:absolute;top:12px;padding:4px 10px;border-radius:999px;font:600 13px var(--sans);pointer-events:none}
+.cmp .tl{left:12px;background:rgba(8,16,12,.75);color:#fff}
+.cmp .tr2{right:12px;background:var(--m);color:#04130b}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.thumbs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:16px}
+.thumbs button{padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:none;aspect-ratio:1}
+.thumbs button img{width:100%;height:100%;object-fit:cover}
+.thumbs button[aria-pressed=true]{border-color:var(--g)}
+.sinfo h3{font-size:24px;margin-bottom:6px}
+.sinfo .q{font-style:italic;color:var(--mut);font-size:17px}
+pre{background:var(--k);color:#cfe5d9;border-radius:16px;padding:20px 22px;margin:0;overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",ui-monospace,Consolas,monospace}
+.codehead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}
+.codehead h2{margin:0}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.rv{transition:opacity .7s,transform .7s}
+.rv.pre{opacity:0;transform:translateY(18px)}
+@media(max-width:980px){.cards{grid-template-columns:minmax(0,1fr)}.card{flex-direction:row}.card .mini{flex:0 0 42%;aspect-ratio:auto;min-height:190px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.meta,.pgrid,.oq{grid-template-columns:minmax(0,1fr)}.card{flex-direction:column}.card .mini{aspect-ratio:16/8.5;min-height:0}}
+@media(max-width:600px){#streamFig{min-height:330px}#driftFig{min-height:500px}.wd{display:none}.qc{padding:22px 20px}.eqbox .katex{font-size:1.02em}.eqbox{justify-content:flex-start}.dr{grid-template-columns:3.4em minmax(0,1fr) 7.6em;gap:8px}.dp .ax{margin-left:calc(3.4em + 8px);margin-right:calc(7.6em + 8px)}.bar{grid-template-columns:8em minmax(0,1fr) 3.4em}.brand span{display:none}.thumbs{gap:6px}.ph,.pf,.player{padding-left:16px;padding-right:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Sections">
+  <div class="wrap navrow">
+    <a class="brand" href="#top"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 18 C7 18 9 15 11 11 S16 4 20 4" fill="none" stroke="#0b7a52" stroke-width="2.4" stroke-linecap="round"/><circle cx="2" cy="18" r="2" fill="#0b7a52"/><circle cx="20" cy="4" r="2.4" fill="#0b7a52"/></svg><span>EP-Flow</span></a>
+    <div class="nl"><a href="#derive">Derivation</a><a href="#method">Method</a><a href="#schedules">Schedules</a><a href="#results">Results</a><a href="#samples">Samples</a><a href="#open">Open questions</a><a href="#cite">Cite</a></div>
+  </div>
+</nav>
+
+<header class="band" id="top" style="padding-bottom:28px">
+  <div class="wrap">
+    <p class="venue"><i></i>ICLR 2027 submission, under review</p>
+    <h1>Explicit Error Propagation for Improving Timestep Scheduling of Generative Models</h1>
+    <div class="meta">
+      <div>
+        <p class="authors">Anonymous authors</p>
+        <div class="links">
+          <a class="btn pri" href="https://openreview.net/forum?id=2hnMITiNob">OpenReview</a>
+          <a class="btn" href="https://openreview.net/pdf?id=2hnMITiNob">PDF</a>
+          <a class="btn" href="#cite">BibTeX</a>
+        </div>
+      </div>
+      <p class="tldr">An error made early in sampling is <b>amplified by every later step</b>. EP-Flow models that propagation explicitly and places the timesteps to minimise the error that actually reaches the sample.</p>
+    </div>
+  </div>
+</header>
+
+<section class="band" style="padding-top:0" aria-label="Propagator and forcing animation">
+  <div class="wrap">
+    <div class="panel">
+      <div class="ph">
+        <h3>Denoising drifts off the exact trajectory</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <div class="seg" role="group" aria-label="Forcing shown" id="dmode"><button type="button" data-d="both" aria-pressed="true">Both<span class="wd"> forcings</span></button><button type="button" data-d="eta" aria-pressed="false">Score<span class="wd"> error</span> only</button><button type="button" data-d="disc" aria-pressed="false">Discretisation<span class="wd"> only</span></button></div>
+          <button class="kbtn" id="dplay" type="button">Pause</button>
+        </div>
+      </div>
+      <div class="fig" id="driftFig"><svg id="drift" role="img" aria-label="An exact trajectory and a sampler trajectory. At each step the previous deviation is carried forward by the propagator, then two forcing terms push the sampler further off."></svg></div>
+      <div class="pf">
+        <div class="dchips"><span class="dc" data-p="0"><b>1</b>propagate \(P_i\,e_{i-1}\)</span><span class="dc" data-p="1"><b>2</b>add \(f_i^{\mathrm{disc}}\)</span><span class="dc" data-p="2"><b>3</b>add \(f_i^{\eta}\)</span></div>
+        <div class="dfin" id="dfin"></div>
+      </div>
+      <p class="note" style="padding:0 22px 20px;max-width:none">Illustrative 2-D toy following \(e_i=P_ie_{i-1}+f_i^{\mathrm{disc}}+f_i^{\eta}\). By linearity the final error splits exactly into the two propagated sums.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:12px" aria-label="Key results">
+  <div class="wrap stats" id="stats"></div>
+</section>
+
+<section class="band" id="derive" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>Two zeros reveal the propagator</h2>
+    <p class="lede">Add and subtract two auxiliary terms, and one Euler step splits into new error plus old error pushed through the Jacobian.</p>
+    <div class="panel">
+      <div class="eqbox" title="Click for the next step"><div class="stage" id="stage" aria-live="polite"></div></div>
+      <div class="player">
+        <div class="dots" id="dots" role="group" aria-label="Derivation steps"></div>
+        <button class="kbtn" id="play" type="button">Pause</button>
+        <p id="scap"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="method">
+  <div class="wrap">
+    <h2>Three structures make it tractable</h2>
+    <p class="lede">The exact cost couples every step to every other. Three observations turn it into a scalar function of N step sizes.</p>
+    <div class="cards">
+      <div class="card rv">
+        <div class="mini"><svg viewBox="0 0 320 170" aria-label="Exact and numerical trajectories drifting apart"><path class="draw" d="M14 140 C 90 128, 150 80, 306 30" fill="none" stroke="#fff" stroke-width="2.2" stroke-opacity=".85"/><path class="draw d2" d="M14 140 C 92 134, 160 96, 306 58" fill="none" stroke="#4be3a1" stroke-width="2.2"/><g class="errs" stroke="#d8ef7a" stroke-width="2"><line x1="90" y1="122" x2="90" y2="128"/><line x1="150" y1="92" x2="150" y2="104"/><line x1="210" y1="68" x2="210" y2="84"/><line x1="270" y1="45" x2="270" y2="66"/></g><text x="292" y="20" fill="#fff" font-size="13">x*</text><text x="292" y="80" fill="#4be3a1" font-size="13">x̃</text></svg></div>
+        <div class="body"><h3>Linearise around the exact path</h3><div class="eq">\(\tilde J_i\approx J_i^*=\nabla_x v_\theta(x^*_{i-1},\sigma_{i-1})\)</div><p>Propagators no longer depend on upstream errors; the cost changes only at third order.</p></div>
+      </div>
+      <div class="card rv">
+        <div class="mini"><svg viewBox="0 0 320 170" aria-label="Error correlation drops, then holds a plateau"><line x1="30" y1="140" x2="306" y2="140" stroke="#2a3a32"/><line x1="30" y1="20" x2="30" y2="140" stroke="#2a3a32"/><line x1="30" y1="51" x2="306" y2="51" stroke="#d8ef7a" stroke-dasharray="4 5" stroke-opacity=".8"/><path class="draw" d="M30 22 L 40 22 C 46 22, 48 46, 58 48 C 120 50, 220 51, 306 52" fill="none" stroke="#4be3a1" stroke-width="2.4"/><path class="draw d2" d="M30 128 C 50 128, 60 132, 80 136 C 140 140, 240 140, 306 140" fill="none" stroke="#7fd3ea" stroke-width="2" stroke-opacity=".85"/><text x="306" y="42" text-anchor="end" fill="#d8ef7a" font-size="12">ρ∞ ≈ 0.76 on FLUX.1-dev</text><text x="306" y="126" text-anchor="end" fill="#7fd3ea" font-size="12">banded residual</text><text x="168" y="162" text-anchor="middle" font-size="12">|Δσ|</text></svg></div>
+        <div class="body"><h3>Bias plus banded noise in time</h3><div class="eq">\(\mathcal K(\mu,\mu')=\rho_\infty\sigma(\mu)\sigma(\mu')+\mathcal K^{\mathrm{res}}(\mu,\mu')\)</div><p>Score errors share a persistent direction; what remains decays fast. Sketch after Fig. 1.</p></div>
+      </div>
+      <div class="card rv">
+        <div class="mini"><svg id="hutch" viewBox="0 0 320 170" aria-label="Random probe vectors estimating the Jacobian trace"></svg></div>
+        <div class="body"><h3>A scalar propagator in space</h3><div class="eq">\(\bar g(\sigma)=\tfrac1d\,\mathbb E\,\mathrm{Tr}\,\nabla_x v_\theta\approx\tfrac1{nd}\sum_k z_k^\top J z_k\)</div><p>Random probes estimate the Jacobian's normalised trace. Toy 2-D Jacobian shown.</p></div>
+      </div>
+    </div>
+    <div class="facts">
+      <span class="fact">Statistics: <b>≈3 h</b> on one A6000, once per model</span>
+      <span class="fact">Optimisation: <b>minutes</b> per NFE budget</span>
+      <span class="fact">Sampling: <b>zero</b> inference overhead</span>
+      <span class="fact">With <span>\(\Gamma_j\equiv I\)</span>, recovers uniform <span>\(\Delta\sigma\)</span> or <span>\(\Delta\lambda\)</span></span>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="schedules" style="padding-top:0">
+  <div class="wrap">
+    <h2>Where EP-Flow moves the steps</h2>
+    <p class="lede">A toy model first, then the optimised schedules from the paper. Same solver, same endpoints, same NFE.</p>
+    <div class="panel" style="margin-bottom:20px">
+      <div class="ph">
+        <h3>Toy model: each step's error, carried to the sample</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <div class="seg" role="group" aria-label="Schedule"><button type="button" data-s="uni" aria-pressed="false">Uniform steps</button><button type="button" data-s="prop" aria-pressed="true">Propagation-aware</button></div>
+          <button class="kbtn" id="replay" type="button"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7a4.5 4.5 0 1 0 1.4-3.3M2.5 1.5v2.6h2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Replay</button>
+        </div>
+      </div>
+      <div class="fig" id="streamFig"><svg id="stream" role="img" aria-label="Stacked bands, one per sampling step, each widening at every later step"></svg></div>
+      <div class="pf">
+        <div class="bars" id="sbars"></div>
+        <p class="note">Illustration with a toy error model, not measured data. Bands are step-local errors; each later step widens them by its propagator.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ph">
+        <div class="seg" role="group" aria-label="Model" id="lmodel"></div>
+        <div class="seg" role="group" aria-label="NFE" id="lnfe"></div>
+      </div>
+      <div class="fig" id="ladFig"><svg id="lad" role="img" aria-label="Baseline and EP-Flow timesteps with lines joining matching nodes"></svg></div>
+      <div class="pf"><span class="chip" id="lchip"></span><p class="note" id="lnote"></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="results" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>Better few-step samples across four model families</h2>
+    <p class="lede">Each dot slides from the baseline to EP-Flow. Axes are oriented so better is always to the right.</p>
+    <div class="tabs" role="tablist" id="rtabs"></div>
+    <div class="pgrid" id="rpanels"></div>
+    <div class="lgd"><span><i style="border:2px solid #9aa7a0;background:#fff"></i>Baseline schedule</span><span><i style="background:var(--g)"></i>EP-Flow</span><span><i style="background:#7f8c86"></i>EP-Flow, not better</span></div>
+  </div>
+</section>
+
+<section class="band" id="samples">
+  <div class="wrap">
+    <h2>Same model, same NFE, different timesteps</h2>
+    <p class="lede">Drag across the image. Samples from the paper's figures.</p>
+    <div class="sgrid">
+      <div class="cmp" id="cmp"><img id="cb" alt=""><img class="top" id="co" alt=""><span class="hd"></span><span class="tag tl" id="ctl">Uniform</span><span class="tag tr2">EP-Flow</span><input type="range" id="cx" min="0" max="100" value="50" aria-label="Comparison position"></div>
+      <div class="sinfo">
+        <h3 id="st">FLUX.1-dev, 10 NFE</h3>
+        <p class="q" id="sq"></p>
+        <div class="thumbs" id="thumbs" role="group" aria-label="Choose a sample"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="open" style="background:var(--soft)">
+  <div class="wrap">
+    <p class="kick">Open questions</p>
+    <h2>What the propagator–forcing view makes possible next</h2>
+    <p class="lede">EP-Flow uses the framework for one decision: where to put the steps. But the framework prices every error a sampler makes, at the step where it is made. We think it opens these problems.</p>
+    <div class="oq">
+      <article class="qc rv"><span class="qn">01</span><h3>Can a sampler cancel its own score error?</h3><p>Score errors at distant times stay correlated at ρ∞ ≈ 0.76 on FLUX.1-dev: the network repeats much the same mistake all the way down. A schedule can only re-weight that error. A predictable error is a cancellable one.</p><div class="qf"><span class="qh">Handle</span>the persistent part \(\rho_\infty\sigma(\mu)\sigma(\mu')\) has rank one in time</div></article>
+      <article class="qc rv"><span class="qn">02</span><h3>What does a solver designed for Γ look like?</h3><p>Today's solvers are built to shrink local truncation error. The bound here is an explicit objective over the solver itself: its coefficients, its order at each step, where it injects noise, when it stops. Timesteps were only the first variable.</p><div class="qf"><span class="qh">Handle</span>\(\min_{\text{solver}}\ \mathcal C\big(\Gamma,\,f^{\eta},\,f^{\mathrm{disc}}\big)\)</div></article>
+      <article class="qc rv"><span class="qn">03</span><h3>Can we train models whose errors die out?</h3><p>The propagator is a property of the learned field, so training decides it. A model whose propagator contracts would absorb its own mistakes instead of amplifying them, and its Jacobian trace costs only a few Jacobian-vector products to estimate.</p><div class="qf"><span class="qh">Handle</span>\(\bar g(\sigma)=\tfrac1d\,\mathbb E\,\mathrm{Tr}\,\nabla_x v_\theta\) as a training signal</div></article>
+      <article class="qc rv"><span class="qn">04</span><h3>Is Γ the exchange rate for every inference shortcut?</h3><p>Feature caching, quantisation, early exits and small-model hand-offs each inject a local error at some step. Γⱼ says what that error costs at the output, so compute can be spent across steps the way EP-Flow spends step size.</p><div class="qf"><span class="qh">Handle</span>cost at the sample \(\approx\Gamma_j\,f_j\) for a perturbation at step \(j\)</div></article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="cite">
+  <div class="wrap">
+    <div class="codehead"><h2>Cite</h2><button class="btn" id="copy" type="button">Copy BibTeX</button></div>
+<pre id="bib">@inproceedings{anonymous2026explicit,
+  title     = {Explicit Error Propagation for Improving Timestep Scheduling of Generative Models},
+  author    = {Anonymous},
+  booktitle = {Submitted to The Fifteenth International Conference on Learning Representations},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=2hnMITiNob},
+  note      = {under review}
+}</pre>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:28px">
+  <div class="wrap"><span>EP-Flow, anonymous ICLR 2027 submission.</span><a href="#top">Back to top</a></div>
+</footer>
+
+<script src="katex/katex.min.js"></script>
+<script src="katex/contrib/auto-render.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+try{renderMathInElement(document.body,{delimiters:[{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}
+const KO={displayMode:true,throwOnError:false,strict:false,trust:c=>c.command==='\\htmlClass'};
+const tex=(el,s)=>{try{katex.render(s,el,KO)}catch(e){el.textContent=s}};
+
+const seen=new Map();
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const f=seen.get(e.target);if(f){f();seen.delete(e.target)}io.unobserve(e.target)}}),{threshold:.25}):null;
+function whenSeen(el,f){if(!io||RM){f();return}const r=el.getBoundingClientRect();if(r.top<innerHeight*.9&&r.bottom>0){f();return}seen.set(el,f);io.observe(el)}
+function reveal(){document.querySelectorAll('.rv').forEach(el=>{const r=el.getBoundingClientRect();if(io&&!RM&&r.top>innerHeight){el.classList.add('pre');whenSeen(el,()=>el.classList.remove('pre'))}})}
+
+
+/* hero: propagator-forcing view (illustrative 2-D toy) */
+const dz=$('#drift'),DN=6,SD=1800,FIN=1900,HOLD=3400,TOT=DN*SD+FIN+HOLD;
+const dst={m:'both',T:RM?DN*SD+FIN:0,run:!RM,last:0,vis:true,G:null,ph:-2};
+const bz=t=>{const P=[[.03,.62],[.36,.82],[.5,-.2],[.97,.02]],u=1-t;return[0,1].map(k=>u*u*u*P[0][k]+3*u*u*t*P[1][k]+3*u*t*t*P[2][k]+t*t*t*P[3][k])};
+const vadd=(a,b,s=1)=>[a[0]+s*b[0],a[1]+s*b[1]],vn=v=>Math.hypot(v[0],v[1]);
+function dGeo(){
+  const W=dz.clientWidth,H=dz.clientHeight;if(!W)return null;
+  const nar=W<560,L=nar?22:60,R=nar?22:150,top=40,bot=H-46,pb=nar?top+(bot-top)*.56:bot,pw=W-L-R,ph=pb-top;
+  const P=t=>{const b=bz(t);return[L+b[0]*pw,top+b[1]*ph]};
+  const tan=t=>{const a=P(t-1e-3),b=P(t+1e-3);return[(b[0]-a[0])/2e-3,(b[1]-a[1])/2e-3]};
+  const X=[],ex=[];for(let i=0;i<=DN;i++)X.push(P(i/DN));for(let i=0;i<=140;i++)ex.push(P(i/140));
+  let sd=11;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+  const bias=[-.2,.98],FD=[],FE=[],MX=[];
+  for(let i=1;i<=DN;i++){
+    const t0=(i-1)/DN,T0=tan(t0),T1=tan(i/DN),eu=vadd(X[i-1],T0,1/DN);
+    const ov=[eu[0]-X[i][0],eu[1]-X[i][1]],on=vn(ov)||1,md=.75+.5*Math.min(1,on/(.02*ph));FD.push([ov[0]/on*md,ov[1]/on*md]);
+    const th=rnd()*6.283,fe=[.85*bias[0]+.45*Math.cos(th),.85*bias[1]+.45*Math.sin(th)],fn=vn(fe),a=1.15-.45*t0;FE.push([fe[0]/fn*a,fe[1]/fn*a]);
+    let r=Math.atan2(T1[1],T1[0])-Math.atan2(T0[1],T0[0]);r=Math.atan2(Math.sin(r),Math.cos(r));
+    MX.push([1.02+.14*Math.exp(-(((t0-.3)/.25)**2)),r]);
+  }
+  const M=(i,v)=>{const[g,r]=MX[i-1],c=Math.cos(r)*g,sn=Math.sin(r)*g;return[c*v[0]-sn*v[1],sn*v[0]+c*v[1]]};
+  const prop=F=>{const d=[[0,0]];for(let i=1;i<=DN;i++)d.push(vadd(M(i,d[i-1]),F[i-1]));return d};
+  let dD=prop(FD),dE=prop(FE);const kE=.9*vn(dD[DN])/vn(dE[DN]);FE.forEach(v=>{v[0]*=kE;v[1]*=kE});dE=prop(FE);
+  const k=Math.min(.4*ph/vn(vadd(dD[DN],dE[DN])),.46*ph/Math.max(...dD.map((v,i)=>vn(vadd(v,dE[i])))));[FD,FE].forEach(F=>F.forEach(v=>{v[0]*=k;v[1]*=k}));
+  return{W,H,L,R,top,bot,pb,nar,X,ex,FD,FE,dD:prop(FD),dE:prop(FE),M};
+}
+const CJ='#7fd3ea',CD='#d8ef7a',CE='#4be3a1',CS='#c4d3cb';
+const pt=p=>`${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+function arrow(a,b,c,op=1,w=2.4){const d=[b[0]-a[0],b[1]-a[1]],L=vn(d);if(L<2)return'';const u=[d[0]/L,d[1]/L],hl=Math.min(9,L*.6),bs=vadd(b,u,-hl),n=[-u[1],u[0]];return`<g opacity="${op.toFixed(2)}"><line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${bs[0].toFixed(1)}" y2="${bs[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M${pt(b)}L${pt(vadd(bs,n,hl*.5))}L${pt(vadd(bs,n,-hl*.5))}Z" fill="${c}"/></g>`}
+function lab(a,b,c,html,op=1,sd=1){const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],d=[b[0]-a[0],b[1]-a[1]],L=vn(d)||1;let n=[d[1]/L,-d[0]/L];if(n[0]*sd<0)n=[-n[0],-n[1]];const q=vadd(m,n,16);return`<text x="${q[0].toFixed(1)}" y="${(q[1]+4).toFixed(1)}" style="fill:${c};font-size:14px" opacity="${op.toFixed(2)}">${html}</text>`}
+const SUP=(b,s)=>`<tspan font-style="italic">${b}</tspan><tspan dy="-6" font-size="10">${s}</tspan><tspan dy="6"> </tspan>`;
+function dDraw(){
+  const G=dst.G;if(!G)return;const{X,ex,FD,FE,dD,dE,M,L,top,bot,W,nar}=G;
+  const mE=dst.m==='disc'?0:1,mD=dst.m==='eta'?0:1;
+  const dev=i=>[mE*dE[i][0]+mD*dD[i][0],mE*dE[i][1]+mD*dD[i][1]],S=i=>vadd(X[i],dev(i));
+  const T=dst.T,inSteps=T<DN*SD,k=inSteps?Math.floor(T/SD)+1:DN,fr=inSteps?(T%SD)/SD:1,fin=inSteps?-1:Math.min(1,(T-DN*SD)/FIN);
+  const E=(x,a,b)=>{const y=Math.min(1,Math.max(0,(x-a)/(b-a)));return 1-(1-y)**3};
+  const pa=E(fr,0,.28),pb=E(fr,.3,.52),pc=E(fr,.54,.76),pd=E(fr,.8,.98),done=inSteps?k-1:DN;
+  let o='';
+  for(let i=0;i<=DN;i++){const x=X[i][0].toFixed(1);o+=`<line x1="${x}" x2="${x}" y1="${top-14}" y2="${G.pb+8}" stroke="#121f19"/>`}
+  if(dst.m!=='both'){const g=[];for(let i=0;i<=DN;i++)g.push(pt(vadd(X[i],vadd(dD[i],dE[i]))));o+=`<polyline points="${g.join(' ')}" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.6" stroke-dasharray="3 5"/>`}
+  o+=`<polyline points="${ex.map(pt).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="2.6" stroke-linecap="round"/>`;
+  for(let i=1;i<=done;i++)o+=`<line x1="${X[i][0].toFixed(1)}" y1="${X[i][1].toFixed(1)}" x2="${S(i)[0].toFixed(1)}" y2="${S(i)[1].toFixed(1)}" stroke="#fff" stroke-opacity=".22" stroke-width="1.2"/>`;
+  const sp=[];for(let i=0;i<=done;i++)sp.push(S(i));if(inSteps&&pd>0){const a=S(k-1),b=S(k);sp.push([a[0]+(b[0]-a[0])*pd,a[1]+(b[1]-a[1])*pd])}
+  o+=`<polyline points="${sp.map(pt).join(' ')}" fill="none" stroke="${CS}" stroke-width="2" stroke-dasharray="6 5"/>`;
+  const exN=inSteps?k:DN;for(let i=0;i<=exN;i++)o+=`<circle cx="${X[i][0].toFixed(1)}" cy="${X[i][1].toFixed(1)}" r="3.4" fill="#fff"/>`;
+  for(let i=1;i<=done;i++)o+=`<circle cx="${S(i)[0].toFixed(1)}" cy="${S(i)[1].toFixed(1)}" r="4.6" fill="#08100c" stroke="${CS}" stroke-width="2"/>`;
+  if(inSteps){
+    const base=X[k],pp=M(k,dev(k-1)),t1=vadd(base,pp),fd=mD?FD[k-1]:[0,0],t2=vadd(t1,fd),fe=mE?FE[k-1]:[0,0],fo=1-.75*pd;
+    if(k>1&&pa>0)o+=`<line x1="${X[k-1][0].toFixed(1)}" y1="${X[k-1][1].toFixed(1)}" x2="${S(k-1)[0].toFixed(1)}" y2="${S(k-1)[1].toFixed(1)}" stroke="${CJ}" stroke-width="2.4" stroke-opacity="${(.9*(1-pd)).toFixed(2)}"/>`;
+    o+=arrow(base,vadd(base,pp,pa),CJ,fo,2);
+    if(mD&&pb>0)o+=arrow(t1,vadd(t1,fd,pb),CD,fo,2.4);
+    if(mE&&pc>0)o+=arrow(t2,vadd(t2,fe,pc),CE,fo,2.4);
+    /* magnifier: the current step up close */
+    const ph=G.pb-G.top,lr=nar?Math.min(70,(G.bot-G.pb-30)/2):Math.max(50,Math.min(92,ph*.27)),lc=nar?[W*.62,G.bot-lr+20]:[W-lr-34,G.bot-lr-8],sp2=vn(fd)+vn(fe)+1,z=Math.min(6,1.45*lr/sp2),c0=vadd(t1,vadd(fd,fe),.5),mp=q=>[lc[0]+z*(q[0]-c0[0]),lc[1]+z*(q[1]-c0[1])],lo=Math.min(1,fr/.06)*(1-pd);
+    const dv=[c0[0]-lc[0],c0[1]-lc[1]],dn=vn(dv)||1,ed=vadd(lc,dv,lr/dn);
+    let q=`<g opacity="${lo.toFixed(2)}"><line x1="${ed[0].toFixed(1)}" y1="${ed[1].toFixed(1)}" x2="${c0[0].toFixed(1)}" y2="${c0[1].toFixed(1)}" stroke="#3b5046" stroke-dasharray="3 4"/><circle cx="${c0[0].toFixed(1)}" cy="${c0[1].toFixed(1)}" r="${(lr/z).toFixed(1)}" fill="none" stroke="#3b5046"/>`;
+    q+=`<clipPath id="lensc"><circle cx="${lc[0].toFixed(1)}" cy="${lc[1].toFixed(1)}" r="${lr.toFixed(1)}"/></clipPath><circle cx="${lc[0].toFixed(1)}" cy="${lc[1].toFixed(1)}" r="${lr.toFixed(1)}" fill="#0c1712" stroke="#3b5046" stroke-width="1.2"/><g clip-path="url(#lensc)">`;
+    q+=arrow(mp(base),mp(vadd(base,pp,pa)),CJ,1,2.4);
+    if(mD&&pb>0)q+=arrow(mp(t1),mp(vadd(t1,fd,pb)),CD,1,3.2);
+    if(mE&&pc>0)q+=arrow(mp(t2),mp(vadd(t2,fe,pc)),CE,1,3.2);
+    q+=`<circle cx="${mp(t1)[0].toFixed(1)}" cy="${mp(t1)[1].toFixed(1)}" r="3" fill="${CJ}"/></g>`;
+    if(pa>.6&&vn(pp)>1){const u=[pp[0]/vn(pp),pp[1]/vn(pp)],m1=mp(t1),mm=[m1[0]-u[0]*lr*.45,m1[1]-u[1]*lr*.45];let n=[-u[1],u[0]];if((lc[0]-mm[0])*n[0]+(lc[1]-mm[1])*n[1]<0)n=[-n[0],-n[1]];const lp=vadd(mm,n,22);q+=`<text x="${lp[0].toFixed(1)}" y="${(lp[1]+4).toFixed(1)}" text-anchor="middle" style="fill:${CJ};font-size:14px"><tspan font-style="italic">P</tspan><tspan dy="4" font-size="10">i</tspan><tspan dy="-4" font-style="italic">e</tspan><tspan dy="4" font-size="10">i−1</tspan></text>`}
+    if(mD&&pb>.4)q+=lab(mp(t1),mp(t2),CD,SUP('f','disc'),1,-1);
+    if(mE&&pc>.4)q+=lab(mp(t2),mp(vadd(t2,fe)),CE,SUP('f','η'),1,1);
+    q+=`<text x="${(lc[0]-lr-12).toFixed(1)}" y="${(lc[1]-6).toFixed(1)}" text-anchor="end" style="font-size:12px">step ${k}</text><text x="${(lc[0]-lr-12).toFixed(1)}" y="${(lc[1]+12).toFixed(1)}" text-anchor="end" style="font-size:12px">up close ×${z.toFixed(1)}</text></g>`;
+    o+=q;
+    if(pd>=1)o+=`<circle cx="${S(k)[0].toFixed(1)}" cy="${S(k)[1].toFixed(1)}" r="4.6" fill="#08100c" stroke="${CS}" stroke-width="2"/>`;
+  }else{
+    const base=X[DN],vE=mE?dE[DN]:[0,0],vD=mD?dD[DN]:[0,0],e1=E(fin,0,.45),e2=E(fin,.5,.95),t1=vadd(base,vE);
+    if(mE)o+=arrow(base,vadd(base,vE,e1),CE,1,3)+(e1>.5?lab(base,t1,CE,`Σ Γ<tspan dy="4" font-size="10">j</tspan><tspan dy="-4"> </tspan>${SUP('f','η')}`):'');
+    if(mD)o+=arrow(t1,vadd(t1,vD,e2),CD,1,3)+(e2>.5?lab(t1,vadd(t1,vD),CD,`Σ Γ<tspan dy="4" font-size="10">j</tspan><tspan dy="-4"> </tspan>${SUP('f','disc')}`,1,-1):'');
+  }
+  const mid=ex[84];o+=`<text x="${mid[0].toFixed(1)}" y="${(mid[1]-14).toFixed(1)}" text-anchor="end" style="fill:#fff">exact trajectory <tspan font-style="italic">x</tspan>*</text>`;
+  const sl=sp[sp.length-1];if(done>=3)o+=`<text x="${(sl[0]+10).toFixed(1)}" y="${(sl[1]+22).toFixed(1)}" style="fill:${CS}">sampler <tspan font-style="italic">x̃</tspan></text>`;
+  o+=`<text x="${X[0][0].toFixed(1)}" y="${(G.pb+30).toFixed(1)}" text-anchor="${nar?'start':'middle'}">noise</text><text x="${X[DN][0].toFixed(1)}" y="${(G.pb+30).toFixed(1)}" text-anchor="${nar?'end':'middle'}">data</text>`;
+  o+=`<text x="${W-G.R+(nar?0:20)}" y="${top-18}" text-anchor="${nar?'end':'start'}" style="fill:#9fb2a8">${inSteps?`step ${k} of ${DN}`:'error at the sample'}</text>`;
+  dz.innerHTML=o;
+  const phs=inSteps?(fr<.3?0:fr<.54?1:fr<.8?2:-1):3;
+  if(phs!==dst.ph){dst.ph=phs;document.querySelectorAll('.dc').forEach(c=>c.classList.toggle('on',+c.dataset.p===phs));$('#dfin').classList.toggle('on',phs===3)}
+}
+katex.render(String.raw`e_N=\textstyle\htmlClass{k-eta}{\sum_j\Gamma_j f_j^{\eta}}+\htmlClass{k-del}{\sum_j\Gamma_j f_j^{\mathrm{disc}}}`,$('#dfin'),{throwOnError:false,trust:c=>c.command==='\\htmlClass'});
+function dTick(n){const dt=dst.last?Math.min(100,n-dst.last):0;dst.last=n;if(dst.vis){if(dst.run){dst.T+=dt;if(dst.T>=TOT)dst.T=0}dDraw()}requestAnimationFrame(dTick)}
+const ro0=new ResizeObserver(()=>{dst.G=dGeo();dDraw()});ro0.observe(dz);
+if(io)new IntersectionObserver(es=>{dst.vis=es[0].isIntersecting}).observe(dz);
+if(!RM)requestAnimationFrame(dTick);
+$('#dmode').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;dst.m=b.dataset.d;document.querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(!RM){dst.T=0;dst.run=true;$('#dplay').textContent='Pause'}dst.ph=-2;dDraw()});
+$('#dplay').addEventListener('click',()=>{dst.run=!dst.run;$('#dplay').textContent=dst.run?'Pause':'Play'});
+if(RM)$('#dplay').textContent='Play';
+
+/* toy error streams (schedules section) */
+const S=u=>0.35+2.2*Math.exp(-(((u-0.88)/0.1)**2))+0.9*Math.exp(-(((u-0.08)/0.08)**2));
+const A=u=>0.6+1.8*Math.exp(-(((u-0.3)/0.18)**2));
+const sm=z=>{const m=Math.max(...z);const e=z.map(v=>Math.exp(v-m));const t=e.reduce((a,b)=>a+b,0);return e.map(v=>v/t)};
+const KK=1.2,N=10;
+function stats(h){const V=[],E=[],nodes=[0];let t=0;for(let j=0;j<h.length;j++){const m=t+h[j]/2;V.push(S(m)*h[j]**2+6*h[j]**4);E.push(Math.expm1(KK*A(m)*h[j])+4*KK*h[j]**2);t+=h[j];nodes.push(t)}const G=[];let g=1;for(let j=h.length-1;j>=0;j--){G[j]=g;g*=1+E[j]}let C=0;V.forEach((v,j)=>C+=v*G[j]*G[j]);return{V,E,G,C,nodes}}
+function opt(iters){const z=new Array(N).fill(0),m=new Array(N).fill(0),v=new Array(N).fill(0),gr=[],f=x=>Math.log(stats(sm(x)).C);for(let it=1;it<=iters;it++){const f0=f(z);for(let i=0;i<N;i++){const zi=z[i];z[i]=zi+1e-5;gr[i]=(f(z)-f0)/1e-5;z[i]=zi}const lr=.08*(1-.9*it/iters);for(let i=0;i<N;i++){m[i]=.9*m[i]+.1*gr[i];v[i]=.999*v[i]+.001*gr[i]**2;z[i]-=lr*(m[i]/(1-.9**it))/(Math.sqrt(v[i]/(1-.999**it))+1e-9)}}return sm(z)}
+const H={uni:new Array(N).fill(1/N),prop:opt(400)};
+const hs={sel:'prop',shown:H.prop.slice(),sweep:1};
+const fs=$('#stream');
+function drawStream(){
+  const W=fs.clientWidth,Ht=fs.clientHeight;if(!W)return;
+  const nar=W<520,L=nar?14:40,R=nar?14:120,top=26,bot=Ht-40,pw=W-L-R,ph=bot-top,X=u=>L+u*pw;
+  const s=stats(hs.shown),a=s.V.map(Math.sqrt);
+  const fin=h=>{const q=stats(h);return q.V.reduce((acc,V,j)=>acc+Math.sqrt(V)*q.G[j],0)};
+  const sc=ph/Math.max(fin(H.uni),fin(H.prop));
+  const th=[];for(let j=0;j<N;j++){const r=new Array(N+1).fill(0);r[j+1]=a[j];for(let i=j+2;i<=N;i++)r[i]=r[i-1]*(1+s.E[i-1]);th.push(r)}
+  const base=new Array(N+1).fill(0);let o=`<defs><clipPath id="sw"><rect x="0" y="0" width="${(L+pw*hs.sweep).toFixed(1)}" height="${Ht}"/></clipPath></defs>`;
+  for(let i=0;i<=N;i++){const x=X(s.nodes[i]).toFixed(1);o+=`<line x1="${x}" x2="${x}" y1="${top}" y2="${bot}" stroke="#16231d"/><circle cx="${x}" cy="${bot+12}" r="3" fill="${hs.sel==='prop'?'#4be3a1':'#8fa499'}"/>`}
+  o+='<g clip-path="url(#sw)">';
+  for(let j=0;j<N;j++){const t=j/(N-1),col=`hsl(${152+t*6} ${74-t*30}% ${62-t*40}%)`;let p='';for(let i=j;i<=N;i++)p+=`${i===j?'M':'L'}${X(s.nodes[i]).toFixed(1)},${(bot-(base[i]+th[j][i])*sc).toFixed(1)}`;for(let i=N;i>=j;i--)p+=`L${X(s.nodes[i]).toFixed(1)},${(bot-base[i]*sc).toFixed(1)}`;o+=`<path d="${p}Z" fill="${col}" stroke="#08100c" stroke-width=".8"/>`;for(let i=0;i<=N;i++)base[i]+=th[j][i]}
+  o+='</g>';
+  if(hs.sweep<1){const sx=(L+pw*hs.sweep).toFixed(1);o+=`<line x1="${sx}" x2="${sx}" y1="${top-8}" y2="${bot}" stroke="#4be3a1" stroke-width="2"/>`}
+  o+=`<line x1="${L}" x2="${L+pw}" y1="${bot}" y2="${bot}" stroke="#2a3a32"/><text x="${L}" y="${bot+32}">noise</text><text x="${L+pw}" y="${bot+32}" text-anchor="end">data</text>`;
+  if(!nar&&hs.sweep>=1)o+=`<text x="${L+pw+12}" y="${Math.max(top+12,bot-base[N]*sc+4)}" style="fill:#fff">at the sample</text>`;
+  fs.innerHTML=o;
+}
+function sbars(){const C={uni:stats(H.uni).C,prop:stats(H.prop).C};$('#sbars').innerHTML=[['uni','Uniform steps','#8fa499'],['prop','Propagation-aware','#4be3a1']].map(([k,n,c])=>`<div class="bar"><span>${n}</span><span class="t"><i style="width:${(C[k]/C.uni*100).toFixed(1)}%;background:${c}"></i></span><span class="v">${(C[k]/C.uni).toFixed(2)}×</span></div>`).join('')}
+let sAnim=0;
+function sweep(){if(RM){hs.sweep=1;drawStream();return}cancelAnimationFrame(sAnim);const t0=performance.now();const st=n=>{const t=Math.min(1,(n-t0)/2600);hs.sweep=1-(1-t)**2;drawStream();if(t<1)sAnim=requestAnimationFrame(st)};sAnim=requestAnimationFrame(st)}
+function showS(k){hs.sel=k;document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===k));const from=hs.shown.slice(),to=H[k];if(RM){hs.shown=to.slice();drawStream();return}cancelAnimationFrame(sAnim);hs.sweep=1;const t0=performance.now();const st=n=>{let t=Math.min(1,(n-t0)/600);t=1-(1-t)**3;hs.shown=from.map((v,i)=>v+(to[i]-v)*t);drawStream();if(t<1)sAnim=requestAnimationFrame(st)};sAnim=requestAnimationFrame(st)}
+document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>showS(b.dataset.s)));
+$('#replay').addEventListener('click',sweep);
+const ro1=new ResizeObserver(drawStream);ro1.observe(fs);
+sbars();if(!RM)hs.sweep=0;drawStream();whenSeen(fs,sweep);
+
+/* key numbers (Table 1) */
+const STATS=[[-24.2,'FID, CIFAR-10','6 NFE: 36.97 → 28.02 vs Karras'],[-22.8,'FID, ImageNet 64','6 NFE: 41.09 → 31.71 vs Karras'],[-17.1,'FD-DINOv2, EDM2','5 NFE: 614.35 → 509.59 vs Karras'],[10.7,'GenEval, FLUX.1-dev','4 NFE: 0.332 → 0.368 vs uniform']];
+$('#stats').innerHTML=STATS.map(([v,l,s])=>`<div class="stat rv"><div class="num" data-v="${v}">${v>0?'+':'−'}${Math.abs(v).toFixed(1)}%</div><div class="lab">${l}</div><div class="sub">${s}</div></div>`).join('');
+document.querySelectorAll('.stat .num').forEach(el=>{const v=+el.dataset.v;whenSeen(el,()=>{if(RM)return;const t0=performance.now();const st=n=>{const t=Math.min(1,(n-t0)/1200),x=v*(1-(1-t)**3);el.textContent=`${x>=0?'+':'−'}${Math.abs(x).toFixed(1)}%`;if(t<1)requestAnimationFrame(st)};requestAnimationFrame(st)})});
+reveal();
+
+/* derivation player */
+const STG=[
+ [String.raw`e_i \;=\; x^*_i \;-\; \tilde x_i`,'The error after step i: exact solution minus the sampler.'],
+ [String.raw`e_i=\underbrace{x^*_{i-1}+\int_i v^*(x^*_\tau)\,d\tau}_{\text{exact flow}}\;-\;\underbrace{\big(\tilde x_{i-1}+h_i\,v_\theta(\tilde x_{i-1})\big)}_{\text{Euler step}}`,'Write both updates over one step (∫ᵢ is the integral over step i).'],
+ [String.raw`e_i=\htmlClass{k-jac}{e_{i-1}}+\int_i v^*(x^*_\tau)\,d\tau-h_i\,v_\theta(\tilde x_{i-1})`,'Collect the previous error.'],
+ [String.raw`e_i=e_{i-1}+\int_i v^*(x^*_\tau)\htmlClass{add}{\underbrace{-\!\int_i v_\theta(x^*_\tau)+\!\int_i v_\theta(x^*_\tau)}_{=\,0}}\htmlClass{add a2}{\underbrace{-\,h_iv_\theta(x^*_{i-1})+h_iv_\theta(x^*_{i-1})}_{=\,0}}-h_iv_\theta(\tilde x_{i-1})`,'Add zero twice: the network along the exact path, and the network at the exact point.'],
+ [String.raw`e_i=e_{i-1}+\htmlClass{k-eta}{\underbrace{\int_i (v^*\!-v_\theta)(x^*_\tau)}_{\eta_i\;\text{score error}}}+\htmlClass{k-del}{\underbrace{\int_i v_\theta(x^*_\tau)-h_iv_\theta(x^*_{i-1})}_{\delta_i\;\text{discretisation}}}+\htmlClass{k-jac}{\underbrace{h_i\big[v_\theta(x^*_{i-1})-v_\theta(\tilde x_{i-1})\big]}_{h_i\bar J_i\,e_{i-1}}}`,'Regroup into score error, discretisation error, and the old error pushed through the Jacobian.'],
+ [String.raw`e_i=\htmlClass{k-jac}{\underbrace{(I+h_i\bar J_i)}_{P_i\;\text{propagator}}}\,e_{i-1}+\htmlClass{k-del}{\underbrace{\delta_i}_{f_i^{\mathrm{disc}}}}+\htmlClass{k-eta}{\underbrace{\eta_i}_{f_i^{\eta}}}`,'Propagator times old error, plus two forcings: discretisation and score error.'],
+ [String.raw`e_N=\sum_{j}\htmlClass{k-jac}{\Gamma_j}\htmlClass{k-eta}{f_j^{\eta}}+\sum_{j}\htmlClass{k-jac}{\Gamma_j}\htmlClass{k-del}{f_j^{\mathrm{disc}}},\qquad \htmlClass{k-jac}{\Gamma_j}=\prod_{k>j}\big(I+h_kJ^*_k\big)`,'Unroll: each forcing reaches the sample only through its propagator Γⱼ.'],
+ [String.raw`\mathcal C\;\lesssim\;\htmlClass{k-eta}{\underbrace{\rho_\infty\Big(\sum_j\Gamma_ja_j\Big)^2}_{\text{persistent bias}}}+\htmlClass{k-eta2}{\underbrace{\sum_j\Gamma_j^2\tilde V_j}_{\text{residual variance}}}+\htmlClass{k-del}{\underbrace{\sum_j\Gamma_j^2\tilde D_j}_{\text{truncation}}}`,'Take expectations: three error components, each weighted by Γ. EP-Flow minimises this over the step sizes.']
+];
+const stEl=$('#stage'),dotsEl=$('#dots');let cur=-1,playing=!RM,timer=0;
+dotsEl.innerHTML=STG.map((_,i)=>`<button type="button" data-i="${i}" aria-label="Step ${i+1}">${i+1}</button>`).join('');
+function go(i){cur=(i+STG.length)%STG.length;dotsEl.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-current',k===cur));stEl.classList.remove('in');const k=cur;setTimeout(()=>{if(k!==cur)return;tex(stEl,STG[k][0]);$('#scap').textContent=STG[k][1];void stEl.offsetWidth;stEl.classList.add('in')},RM?0:220);clearTimeout(timer);if(playing)timer=setTimeout(()=>go(cur+1),cur===STG.length-1?5200:3600)}
+function setPlay(p){playing=p;$('#play').textContent=p?'Pause':'Play';clearTimeout(timer);if(p)timer=setTimeout(()=>go(cur+1),2400)}
+dotsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b){setPlay(false);go(+b.dataset.i)}});
+$('#play').addEventListener('click',()=>setPlay(!playing));
+stEl.parentElement.addEventListener('click',()=>{setPlay(false);go(cur+1)});
+go(0);$('#play').textContent=playing?'Pause':'Play';
+
+/* method mini animations */
+const hz=$('#hutch');let hk=RM?24:0;
+function hutch(){
+  const a=1.6,b=.4,ang=.5,cx=100,cy=86,R=56;let o=`<ellipse cx="${cx}" cy="${cy}" rx="${R*.55*a+10}" ry="${R*.55*b+10}" transform="rotate(${(-ang*57.3).toFixed(1)} ${cx} ${cy})" fill="none" stroke="#2a3a32" stroke-dasharray="3 4"/>`;
+  const rng=k=>{let s=(k*7919+13)%2147483647||1;for(let r=0;r<3;r++)s=s*16807%2147483647;return s/2147483647};
+  let sum=0;
+  for(let k=0;k<hk;k++){const th=rng(k)*Math.PI*2,q=a*Math.cos(th-ang)**2+b*Math.sin(th-ang)**2;sum+=q;const L=R*.55*q+10,x2=cx+L*Math.cos(th),y2=cy-L*Math.sin(th),last=k===hk-1&&!RM;o+=`<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${last?'#d8ef7a':'#4be3a1'}" stroke-opacity="${last?1:.45}" stroke-width="2" stroke-linecap="round"/>`}
+  o+=`<circle cx="${cx}" cy="${cy}" r="3.5" fill="#fff"/>`;
+  o+=`<text x="186" y="62" fill="#9fb2a8" font-size="12">probes n = ${hk}</text><text x="186" y="92" fill="#fff" font-size="18" style="font-weight:600">ḡ ≈ ${hk?(sum/hk).toFixed(2):'–'}</text><text x="186" y="116" fill="#9fb2a8" font-size="12">exact: ${((a+b)/2).toFixed(2)}</text>`;
+  hz.innerHTML=o;
+}
+hutch();
+if(!RM)whenSeen(hz,()=>{let wait=0;setInterval(()=>{if(hk>=40){if(++wait<6)return;wait=0;hk=0}hk++;hutch()},240)});
+if(!RM){document.querySelectorAll('.mini path.draw').forEach(p=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.animate([{strokeDashoffset:L},{strokeDashoffset:0,offset:.45},{strokeDashoffset:0}],{duration:4600,iterations:Infinity,delay:p.classList.contains('d2')?350:0,easing:'ease-out'})});
+document.querySelectorAll('.errs line').forEach((l,i)=>l.animate([{opacity:0},{opacity:0,offset:.3+i*.08},{opacity:1,offset:.36+i*.08},{opacity:1}],{duration:4600,iterations:Infinity,delay:350}))}
+
+/* schedule ladder (Tables 7, 8, 10; metrics from Table 1) */
+const SCH={
+ flux:{name:'FLUX.1-dev',base:'Uniform',unit:'t',map:v=>(0.99-v)/0.98,ends:['t = 0.99','t = 0.01'],metric:'GenEval',
+  d:{4:[[.99,.745,.5,.255,.01],[.99,.777,.52,.246,.01],'0.332','0.368'],6:[[.99,.827,.663,.5,.337,.173,.01],[.99,.84,.701,.552,.374,.204,.01],'0.472','0.495'],8:[[.99,.868,.745,.623,.5,.378,.255,.133,.01],[.99,.872,.754,.636,.506,.371,.243,.118,.01],'0.550','0.559'],10:[[.99,.892,.794,.696,.598,.5,.402,.304,.206,.108,.01],[.99,.9,.811,.724,.635,.542,.436,.324,.239,.123,.01],'0.5813','0.5814']}},
+ sd:{name:'SD v1.5',base:'logSNR',unit:'discrete timesteps',map:v=>(999-v)/999,ends:['999','0'],metric:'GenEval',
+  d:{4:[[999,681,233,20,0],[999,628,359,30,0],'0.261','0.307'],6:[[999,803,538,233,52,7,0],[999,836,671,516,349,3,0],'0.356','0.367'],8:[[999,858,681,461,233,81,20,4,0],[999,870,728,581,440,252,53,3,0],'0.379','0.390'],10:[[999,989,969,932,865,753,597,425,265,125,1],[999,906,814,711,601,497,390,244,74,17,1],'0.399','0.407']}},
+ edm2:{name:'EDM2',base:'Karras',unit:'log σ',map:v=>(Math.log(80)-Math.log(v))/(Math.log(80)-Math.log(.002)),ends:['σ = 80','σ = 0.002'],metric:'FD-DINOv2',
+  d:{5:[[80,24.4083,5.8389,.9654,.0851,.002],[80,20.7148,3.974,.4514,.0873,.002],'614.35','509.59'],10:[[80,45.3137,24.4083,12.3816,5.8389,2.5152,.9654,.3183,.0851,.0167,.002],[80,50.3272,28.704,12.3086,10.2556,2.6545,.7812,.3018,.1411,.0691,.002],'166.76','148.68'],15:[[80,55.0508,37.0918,24.4083,15.6401,9.7232,5.8389,3.3686,1.8543,.9654,.47,.2107,.0851,.03,.0088,.002],[80,54.6593,36.4185,23.536,14.6304,8.6216,4.6823,2.246,1.275,.6851,.3521,.1754,.0852,.0303,.0089,.002],'111.86','104.98']}}
+};
+const ls={m:'flux',n:'6',p:1};const lad=$('#lad');let lA=0;
+function segs(){$('#lmodel').innerHTML=Object.entries(SCH).map(([k,v])=>`<button type="button" data-m="${k}" aria-pressed="${k===ls.m}">${v.name}</button>`).join('');$('#lnfe').innerHTML=Object.keys(SCH[ls.m].d).map(n=>`<button type="button" data-n="${n}" aria-pressed="${n===ls.n}">${n} NFE</button>`).join('')}
+function drawLad(){
+  const W=lad.clientWidth,Ht=lad.clientHeight;if(!W)return;
+  const M=SCH[ls.m],D=M.d[ls.n],nar=W<560,L=nar?16:130,R=nar?16:40,pw=W-L-R,y0=Ht*.3,y1=Ht*.68,X=v=>L+M.map(v)*pw,p=ls.p;
+  let o=`<line x1="${L}" x2="${L+pw}" y1="${y0}" y2="${y0}" stroke="#2a3a32"/><line x1="${L}" x2="${L+pw}" y1="${y1}" y2="${y1}" stroke="#2a3a32"/>`;
+  o+=nar?`<text x="${L}" y="${y0-16}">${esc(M.base)}</text><text x="${L}" y="${y1+30}" style="fill:#4be3a1">EP-Flow</text>`:`<text x="${L-18}" y="${y0+5}" text-anchor="end">${esc(M.base)}</text><text x="${L-18}" y="${y1+5}" text-anchor="end" style="fill:#4be3a1;font-weight:600">EP-Flow</text>`;
+  D[0].forEach((b,i)=>{const xb=X(b),xm=xb+(X(D[1][i])-xb)*p,ym=y0+(y1-y0)*p;o+=`<line x1="${xb.toFixed(1)}" y1="${y0}" x2="${xm.toFixed(1)}" y2="${ym.toFixed(1)}" stroke="#4be3a1" stroke-opacity=".35" stroke-width="1.5"/>`});
+  D[0].forEach(b=>{o+=`<circle cx="${X(b).toFixed(1)}" cy="${y0}" r="5.5" fill="#08100c" stroke="#8fa499" stroke-width="2"/>`});
+  D[1].forEach((e,i)=>{const xb=X(D[0][i]),xm=xb+(X(e)-xb)*p,ym=y0+(y1-y0)*p;o+=`<circle cx="${xm.toFixed(1)}" cy="${ym.toFixed(1)}" r="6" fill="#4be3a1"/>`});
+  o+=`<text x="${L}" y="${Ht-14}">${esc(M.ends[0])}, noise</text><text x="${L+pw}" y="${Ht-14}" text-anchor="end">${esc(M.ends[1])}, data</text>`;
+  lad.innerHTML=o;
+}
+function lInfo(){const M=SCH[ls.m],D=M.d[ls.n],low=M.metric==='FD-DINOv2';$('#lchip').innerHTML=`${esc(M.metric)} ${low?'↓':'↑'} <b>${D[2]} → ${D[3]}</b>`;$('#lnote').textContent=`${M.name}, ${ls.n} NFE, initialised from ${M.base}. Axis: ${M.unit}.`}
+function playLad(){lInfo();if(RM){ls.p=1;drawLad();return}cancelAnimationFrame(lA);const t0=performance.now();const st=n=>{const t=Math.min(1,(n-t0)/1300);ls.p=t<.2?0:1-(1-(t-.2)/.8)**3;drawLad();if(t<1)lA=requestAnimationFrame(st)};lA=requestAnimationFrame(st)}
+$('#lmodel').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;ls.m=b.dataset.m;const ks=Object.keys(SCH[ls.m].d);if(!ks.includes(ls.n))ls.n=ks[1]||ks[0];segs();playLad()});
+$('#lnfe').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;ls.n=b.dataset.n;segs();playLad()});
+segs();lInfo();const ro2=new ResizeObserver(drawLad);ro2.observe(lad);whenSeen(lad,playLad);
+
+/* results (Tables 1, 2, 4) */
+const RES=[
+ {tab:'EDM, pixel space',panels:[
+  {t:'CIFAR-10 32×32',m:'FID',low:1,b:'Karras',dec:2,r:[[6,36.97,28.02],[10,15.57,13.48],[14,9.65,8.76],[18,7.03,6.56]]},
+  {t:'ImageNet 64×64',m:'FID',low:1,b:'Karras',dec:2,r:[[6,41.09,31.71],[10,17.26,15.24],[14,10.24,9.56],[18,7.30,7.06]]},
+  {t:'AFHQv2 64×64',m:'FID',low:1,b:'Karras',dec:2,r:[[6,22.90,17.21],[10,10.13,9.34],[14,6.62,6.28],[18,5.09,4.90]]},
+  {t:'FFHQ 64×64',m:'FID',low:1,b:'Karras',dec:2,r:[[6,43.64,33.41],[10,20.92,17.77],[14,13.26,12.39],[18,9.74,9.86]]}]},
+ {tab:'EDM2',panels:[{t:'EDM2-S, 512 px',m:'FD-DINOv2',low:1,b:'Karras',dec:2,r:[[5,614.35,509.59],[10,166.76,148.68],[15,111.86,104.98]]}]},
+ {tab:'SD v1.5',panels:[
+  {t:'GenEval overall',m:'vs logSNR',low:0,b:'logSNR',dec:3,r:[[4,.26119,.30681],[6,.35579,.36729],[8,.37893,.39004],[10,.39873,.40665]]},
+  {t:'HPSv2',m:'vs baseline',low:0,b:'Baseline',dec:2,r:[[4,17.14,17.99],[6,20.74,20.97],[8,22.36,23.20],[10,23.27,23.86]]}]},
+ {tab:'FLUX.1-dev',panels:[
+  {t:'GenEval overall',m:'vs uniform',low:0,b:'Uniform',dec:4,r:[[4,.33245,.36799],[6,.47161,.49479],[8,.54959,.5588],[10,.58129,.58137]]},
+  {t:'HPSv2',m:'vs uniform',low:0,b:'Uniform',dec:2,r:[[4,20.48,21.55],[6,25.56,26.22],[8,28.38,28.59],[10,29.27,29.53]]}]},
+ {tab:'Refining CTR and AYS',panels:[
+  {t:'GenEval, refining CTR',m:'SD v1.5',low:0,b:'CTR',dec:3,r:[[4,.274,.329],[6,.345,.377],[8,.365,.401]]},
+  {t:'GenEval, refining AYS',m:'SD v1.5',low:0,b:'AYS',dec:4,r:[[10,.40829,.41477],[15,.4189,.42423],[20,.42975,.42776]]},
+  {t:'HPSv2, refining CTR',m:'SD v1.5',low:0,b:'CTR',dec:2,r:[[4,18.28,19.32],[6,21.14,22.51],[8,22.98,23.56]]},
+  {t:'HPSv2, refining AYS',m:'SD v1.5',low:0,b:'AYS',dec:2,r:[[10,24.00,24.22],[15,24.54,24.61],[20,24.72,24.73]]}]}
+];
+function panel(P){
+  const vals=P.r.flatMap(r=>[r[1],r[2]]),lo=Math.min(...vals),hi=Math.max(...vals),pad=(hi-lo)*.1||.01,a=lo-pad,b=hi+pad;
+  const pos=v=>{const f=(v-a)/(b-a);return (P.low?1-f:f)*100};
+  const rows=P.r.map(([n,x0,x1])=>{const p0=pos(x0),p1=pos(x1),good=P.low?x1<x0:x1>x0,l=Math.min(p0,p1),w=Math.abs(p1-p0);
+   return `<div class="dr"><span class="n">${n} NFE</span><div class="trk"><i class="ln${good?'':' bad'}" style="left:${l.toFixed(2)}%;width:${w.toFixed(2)}%;transform-origin:${p1>=p0?'left':'right'}"></i><b class="b0" style="left:${p0.toFixed(2)}%" title="${esc(P.b)}: ${x0}"></b><b class="b1${good?'':' bad'}" style="--f:${p0.toFixed(2)}%;--t:${p1.toFixed(2)}%" title="EP-Flow: ${x1}"></b></div><span class="v">${x0.toFixed(P.dec)} → ${good?'<b>':''}${x1.toFixed(P.dec)}${good?'</b>':''}</span></div>`}).join('');
+  const low=P.m==='FID'||P.m==='FD-DINOv2';
+  return `<div class="dp"><h3>${esc(P.t)}<span>${esc(low?`${P.m} ↓, vs ${P.b}`:`↑ higher is better, ${P.m}`)}</span></h3>${rows}<div class="ax"><span></span><span>better →</span></div></div>`;
+}
+function tabs(i){$('#rtabs').innerHTML=RES.map((g,k)=>`<button type="button" role="tab" aria-selected="${k===i}" data-k="${k}">${esc(g.tab)}</button>`).join('')}
+function showR(i,anim){tabs(i);const box=$('#rpanels');box.innerHTML=RES[i].panels.map(panel).join('');box.style.gridTemplateColumns=RES[i].panels.length===1?'minmax(0,1fr)':'';const on=()=>box.querySelectorAll('.dp').forEach((d,k)=>setTimeout(()=>d.classList.add('on'),RM?0:k*120));if(anim===false||RM){box.querySelectorAll('.dp').forEach(d=>d.classList.add('on'))}else requestAnimationFrame(()=>requestAnimationFrame(on))}
+$('#rtabs').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)showR(+b.dataset.k)});
+tabs(0);$('#rpanels').innerHTML=RES[0].panels.map(panel).join('');
+whenSeen($('#rpanels'),()=>showR(0));
+
+/* samples (paper figures 7 to 11 and Table 1 rug) */
+const SMP=[
+ ['rug','FLUX.1-dev, 10 NFE','Uniform','“cinematic close-up of a hand-woven Persian rug, dense intricate geometric pattern, warm directional light raking across the texture, 4K hyperdetailed photorealistic”'],
+ ['gen6_7','FLUX.1-dev, 6 NFE','Uniform','GenEval prompt'],['gen6_3','FLUX.1-dev, 6 NFE','Uniform','GenEval prompt'],['gen6_0','FLUX.1-dev, 6 NFE','Uniform','GenEval prompt'],['gen6_1','FLUX.1-dev, 6 NFE','Uniform','GenEval prompt'],
+ ['hps6_1','FLUX.1-dev, 6 NFE','Uniform','HPSv2 prompt'],['hps6_7','FLUX.1-dev, 6 NFE','Uniform','HPSv2 prompt'],['hps6_4','FLUX.1-dev, 6 NFE','Uniform','HPSv2 prompt'],
+ ['gen10_3','Stable Diffusion v1.5, 10 NFE','AYS','GenEval prompt'],['gen10_6','Stable Diffusion v1.5, 10 NFE','AYS','GenEval prompt'],['gen10_2','Stable Diffusion v1.5, 10 NFE','AYS','GenEval prompt'],
+ ['afhq_3','EDM, AFHQv2 64×64, 10 NFE','Karras','Unconditional sample'],['afhq_2','EDM, AFHQv2 64×64, 10 NFE','Karras','Unconditional sample'],
+ ['edm2_0','EDM2, 512 px, 5 NFE','Karras','Class-conditional sample'],['edm2_4','EDM2, 512 px, 5 NFE','Karras','Class-conditional sample']];
+const cmp=$('#cmp'),cx=$('#cx');
+const src=(k,s)=>`img/${k}_${s}.jpg`;
+$('#thumbs').innerHTML=SMP.map(([k,t],i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}" aria-label="${esc(t)}"><img src="${src(k,'ours')}" alt="" loading="lazy"></button>`).join('');
+function showSmp(i){const [k,t,b,q]=SMP[i];$('#cb').src=src(k,'base');$('#co').src=src(k,'ours');$('#ctl').textContent=b;$('#st').textContent=t;$('#sq').textContent=q;$('#cb').alt=`${b} schedule, ${t}`;$('#co').alt=`EP-Flow schedule, ${t}`;document.querySelectorAll('#thumbs button').forEach((x,j)=>x.setAttribute('aria-pressed',j===i))}
+function setX(v){cmp.style.setProperty('--x',v+'%');cx.value=v}
+cx.addEventListener('input',()=>setX(+cx.value));
+$('#thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){showSmp(+b.dataset.i);hint()}});
+function hint(){if(RM){setX(50);return}const t0=performance.now();const st=n=>{const t=Math.min(1,(n-t0)/1800);setX(Math.round(50+32*Math.sin(t*Math.PI*2)*(1-t)));if(t<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+showSmp(0);whenSeen(cmp,hint);
+
+/* copy */
+$('#copy').addEventListener('click',()=>{const b=$('#copy'),sel=()=>{const r=document.createRange();r.selectNodeContents($('#bib'));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selected: press Ctrl+C'};try{navigator.clipboard.writeText($('#bib').textContent).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy BibTeX',1600)},sel)}catch(err){sel()}});
+}
+</script>
+</body>
+</html>
