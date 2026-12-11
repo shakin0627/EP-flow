@@ -15,7 +15,7 @@
 /* VOICE   research project page: calm white paper, the mechanism shown moving on black instruments
    IDEA    a lab notebook page with oscilloscope inserts: every idea is a small black screen with a green trace
    PICTURE a sampler drifting off the exact path, pushed by propagated error and two forcings; error streams; an equation that rewrites itself; real schedules sliding
-   COLOUR  white ground, near-black ink, deep jade #0b7a52 on paper, mint #4be3a1 on black panels
+   COLOR   white ground, near-black ink, deep jade #0b7a52 on paper, mint #4be3a1 on black panels
    TYPE    Source Serif 4 (optical sizes) for headings and text, Inter only for controls and chart labels, JetBrains Mono code
    LAYOUT  title band, then alternating paper text and full-width black panels; phone stacks every grid */
 :root{color-scheme:light;--bg:#fff;--ink:#0c1411;--mut:#5d6b64;--line:#e5ebe8;--soft:#f4f8f6;--g:#0b7a52;--gt:#e7f4ee;--k:#08100c;--k2:#101b16;--kl:#1d2c25;--m:#4be3a1;--m2:#1f7a52;--kg:#6c7b73;--kt:#dfeee6;--serif:"Source Serif 4",Georgia,"Times New Roman",serif;--sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -130,6 +130,12 @@ svg text{font:13px var(--sans);fill:#8fa499}
 .card{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
 .card .mini{background:var(--k);aspect-ratio:16/8.5;position:relative}
 .card .mini svg{position:absolute;inset:0;width:100%;height:100%}
+.card .mini{container-type:size}
+.mlab{position:absolute;left:50%;top:50%;width:min(100cqw,188.235cqh);aspect-ratio:320/170;transform:translate(-50%,-50%);pointer-events:none;font:12px/1.2 var(--sans);color:#9fb2a8}
+.ml{position:absolute;white-space:nowrap;transform:translateY(-50%);text-shadow:0 0 3px #08100c,0 0 6px #08100c}
+.ml.e{transform:translate(-100%,-50%)}.ml.c{transform:translate(-50%,-50%)}
+.mlab .ml .katex{font-size:1.45em}.mlab .ml.big .katex{font-size:1.9em}
+.mw{font:13px var(--sans)}
 .card .body{padding:18px 20px 20px}
 .card .body p{color:var(--mut);font-size:16.5px;margin:0}
 .card .eq{margin:6px 0 10px;overflow-x:auto;overflow-y:hidden}
@@ -138,6 +144,8 @@ svg text{font:13px var(--sans);fill:#8fa499}
 .fact{background:var(--soft);border-radius:999px;padding:8px 16px;font-size:16px}
 .fact b{color:var(--g)}
 #ladFig{min-height:300px}
+.lends span[id]{position:absolute;bottom:10px;z-index:1;font:13px var(--sans);color:#8fa499;white-space:nowrap}
+.lends .katex{font-size:1.15em;color:#c9dbd1}
 .chip{display:inline-flex;gap:8px;align-items:baseline;background:var(--k2);border:1px solid var(--kl);border-radius:999px;padding:7px 14px;font:14px var(--sans);color:#9fb2a8;white-space:nowrap}
 .chip b{color:var(--m);font-variant-numeric:tabular-nums}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
@@ -215,7 +223,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
           <a class="btn" href="#cite">BibTeX</a>
         </div>
       </div>
-      <p class="tldr">An error made early in sampling is <b>amplified by every later step</b>. EP-Flow models that propagation explicitly and places the timesteps to minimise the error that actually reaches the sample.</p>
+      <p class="tldr">An error made early in sampling is <b>amplified by every later step</b>. EP-Flow models that propagation explicitly and places the timesteps to minimize the error that actually reaches the sample.</p>
     </div>
   </div>
 </header>
@@ -226,7 +234,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <div class="ph">
         <h3>Denoising drifts off the exact trajectory</h3>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <div class="seg" role="group" aria-label="Forcing shown" id="dmode"><button type="button" data-d="both" aria-pressed="true">Both<span class="wd"> forcings</span></button><button type="button" data-d="eta" aria-pressed="false">Score<span class="wd"> error</span> only</button><button type="button" data-d="disc" aria-pressed="false">Discretisation<span class="wd"> only</span></button></div>
+          <div class="seg" role="group" aria-label="Forcing shown" id="dmode"><button type="button" data-d="both" aria-pressed="true">Both<span class="wd"> forcings</span></button><button type="button" data-d="eta" aria-pressed="false">Score<span class="wd"> error</span> only</button><button type="button" data-d="disc" aria-pressed="false">Discretization<span class="wd"> only</span></button></div>
           <button class="kbtn" id="dplay" type="button">Pause</button>
         </div>
       </div>
@@ -265,21 +273,21 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <p class="lede">The exact cost couples every step to every other. Three observations turn it into a scalar function of N step sizes.</p>
     <div class="cards">
       <div class="card rv">
-        <div class="mini"><svg viewBox="0 0 320 170" aria-label="Exact and numerical trajectories drifting apart"><path class="draw" d="M14 140 C 90 128, 150 80, 306 30" fill="none" stroke="#fff" stroke-width="2.2" stroke-opacity=".85"/><path class="draw d2" d="M14 140 C 92 134, 160 96, 306 58" fill="none" stroke="#4be3a1" stroke-width="2.2"/><g class="errs" stroke="#d8ef7a" stroke-width="2"><line x1="90" y1="122" x2="90" y2="128"/><line x1="150" y1="92" x2="150" y2="104"/><line x1="210" y1="68" x2="210" y2="84"/><line x1="270" y1="45" x2="270" y2="66"/></g><text x="292" y="20" fill="#fff" font-size="13">x*</text><text x="292" y="80" fill="#4be3a1" font-size="13">x̃</text></svg></div>
-        <div class="body"><h3>Linearise around the exact path</h3><div class="eq">\(\tilde J_i\approx J_i^*=\nabla_x v_\theta(x^*_{i-1},\sigma_{i-1})\)</div><p>Propagators no longer depend on upstream errors; the cost changes only at third order.</p></div>
+        <div class="mini"><svg viewBox="0 0 320 170" aria-label="Exact and numerical trajectories drifting apart"><path class="draw" d="M14 140 C 90 128, 150 80, 306 30" fill="none" stroke="#fff" stroke-width="2.2" stroke-opacity=".85"/><path class="draw d2" d="M14 140 C 92 134, 160 96, 306 58" fill="none" stroke="#4be3a1" stroke-width="2.2"/><g class="errs" stroke="#d8ef7a" stroke-width="2"><line x1="90" y1="122" x2="90" y2="128"/><line x1="150" y1="92" x2="150" y2="104"/><line x1="210" y1="68" x2="210" y2="84"/><line x1="270" y1="45" x2="270" y2="66"/></g></svg><div class="mlab"><span class="ml" style="left:91%;top:11.5%;color:#fff">\(x^*\)</span><span class="ml" style="left:86.5%;top:33%;color:#d8ef7a">\(e_i\)</span><span class="ml" style="left:91%;top:50%;color:#4be3a1">\(\tilde x\)</span></div></div>
+        <div class="body"><h3>Linearize around the exact path</h3><div class="eq">\(\tilde J_i\approx J_i^*=\nabla_x v_\theta(x^*_{i-1},\sigma_{i-1})\)</div><p>Propagators no longer depend on upstream errors; the cost changes only at third order.</p></div>
       </div>
       <div class="card rv">
-        <div class="mini"><svg viewBox="0 0 320 170" aria-label="Error correlation drops, then holds a plateau"><line x1="30" y1="140" x2="306" y2="140" stroke="#2a3a32"/><line x1="30" y1="20" x2="30" y2="140" stroke="#2a3a32"/><line x1="30" y1="51" x2="306" y2="51" stroke="#d8ef7a" stroke-dasharray="4 5" stroke-opacity=".8"/><path class="draw" d="M30 22 L 40 22 C 46 22, 48 46, 58 48 C 120 50, 220 51, 306 52" fill="none" stroke="#4be3a1" stroke-width="2.4"/><path class="draw d2" d="M30 128 C 50 128, 60 132, 80 136 C 140 140, 240 140, 306 140" fill="none" stroke="#7fd3ea" stroke-width="2" stroke-opacity=".85"/><text x="306" y="42" text-anchor="end" fill="#d8ef7a" font-size="12">ρ∞ ≈ 0.76 on FLUX.1-dev</text><text x="306" y="126" text-anchor="end" fill="#7fd3ea" font-size="12">banded residual</text><text x="168" y="162" text-anchor="middle" font-size="12">|Δσ|</text></svg></div>
+        <div class="mini"><svg viewBox="0 0 320 170" aria-label="Error correlation drops, then holds a plateau"><line x1="30" y1="140" x2="306" y2="140" stroke="#2a3a32"/><line x1="30" y1="20" x2="30" y2="140" stroke="#2a3a32"/><line x1="30" y1="51" x2="306" y2="51" stroke="#d8ef7a" stroke-dasharray="4 5" stroke-opacity=".8"/><path class="draw" d="M30 22 L 40 22 C 46 22, 48 46, 58 48 C 120 50, 220 51, 306 52" fill="none" stroke="#4be3a1" stroke-width="2.4"/><path class="draw d2" d="M30 128 C 50 128, 60 132, 80 136 C 140 140, 240 140, 306 140" fill="none" stroke="#7fd3ea" stroke-width="2" stroke-opacity=".85"/></svg><div class="mlab"><span class="ml e" style="left:95.6%;top:22%;color:#d8ef7a">\(\rho_\infty\approx0.76\)<span class="mw"> on FLUX.1-dev</span></span><span class="ml e" style="left:95.6%;top:71%;color:#7fd3ea">\(\mathcal K^{\mathrm{res}}\)<span class="mw"> banded residual</span></span><span class="ml" style="left:2.5%;top:12%;color:#9fb2a8">\(\mathcal K\)</span><span class="ml c" style="left:52.5%;top:93%">\(|\Delta\sigma|\)</span></div></div>
         <div class="body"><h3>Bias plus banded noise in time</h3><div class="eq">\(\mathcal K(\mu,\mu')=\rho_\infty\sigma(\mu)\sigma(\mu')+\mathcal K^{\mathrm{res}}(\mu,\mu')\)</div><p>Score errors share a persistent direction; what remains decays fast. Sketch after Fig. 1.</p></div>
       </div>
       <div class="card rv">
-        <div class="mini"><svg id="hutch" viewBox="0 0 320 170" aria-label="Random probe vectors estimating the Jacobian trace"></svg></div>
-        <div class="body"><h3>A scalar propagator in space</h3><div class="eq">\(\bar g(\sigma)=\tfrac1d\,\mathbb E\,\mathrm{Tr}\,\nabla_x v_\theta\approx\tfrac1{nd}\sum_k z_k^\top J z_k\)</div><p>Random probes estimate the Jacobian's normalised trace. Toy 2-D Jacobian shown.</p></div>
+        <div class="mini"><svg id="hutch" viewBox="0 0 320 170" aria-label="Random probe vectors estimating the Jacobian trace"></svg><div class="mlab" id="hlab"></div></div>
+        <div class="body"><h3>A scalar propagator in space</h3><div class="eq">\(\bar g(\sigma)=\tfrac1d\,\mathbb E\,\mathrm{Tr}\,\nabla_x v_\theta\approx\tfrac1{nd}\sum_k z_k^\top J z_k\)</div><p>Random probes estimate the Jacobian's normalized trace. Toy 2-D Jacobian shown.</p></div>
       </div>
     </div>
     <div class="facts">
       <span class="fact">Statistics: <b>≈3 h</b> on one A6000, once per model</span>
-      <span class="fact">Optimisation: <b>minutes</b> per NFE budget</span>
+      <span class="fact">Optimization: <b>minutes</b> per NFE budget</span>
       <span class="fact">Sampling: <b>zero</b> inference overhead</span>
       <span class="fact">With <span>\(\Gamma_j\equiv I\)</span>, recovers uniform <span>\(\Delta\sigma\)</span> or <span>\(\Delta\lambda\)</span></span>
     </div>
@@ -289,7 +297,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <section class="band" id="schedules" style="padding-top:0">
   <div class="wrap">
     <h2>Where EP-Flow moves the steps</h2>
-    <p class="lede">A toy model first, then the optimised schedules from the paper. Same solver, same endpoints, same NFE.</p>
+    <p class="lede">A toy model first, then the optimized schedules from the paper. Same solver, same endpoints, same NFE.</p>
     <div class="panel" style="margin-bottom:20px">
       <div class="ph">
         <h3>Toy model: each step's error, carried to the sample</h3>
@@ -309,7 +317,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <div class="seg" role="group" aria-label="Model" id="lmodel"></div>
         <div class="seg" role="group" aria-label="NFE" id="lnfe"></div>
       </div>
-      <div class="fig" id="ladFig"><svg id="lad" role="img" aria-label="Baseline and EP-Flow timesteps with lines joining matching nodes"></svg></div>
+      <div class="fig" id="ladFig"><div class="lends"><span id="le0"></span><span id="le1"></span></div><svg id="lad" role="img" aria-label="Baseline and EP-Flow timesteps with lines joining matching nodes"></svg></div>
       <div class="pf"><span class="chip" id="lchip"></span><p class="note" id="lnote"></p></div>
     </div>
   </div>
@@ -349,7 +357,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       <article class="qc rv"><span class="qn">01</span><h3>Can a sampler cancel its own score error?</h3><p>Score errors at distant times stay correlated at ρ∞ ≈ 0.76 on FLUX.1-dev: the network repeats much the same mistake all the way down. A schedule can only re-weight that error. A predictable error is a cancellable one.</p><div class="qf"><span class="qh">Handle</span>the persistent part \(\rho_\infty\sigma(\mu)\sigma(\mu')\) has rank one in time</div></article>
       <article class="qc rv"><span class="qn">02</span><h3>What does a solver designed for Γ look like?</h3><p>Today's solvers are built to shrink local truncation error. The bound here is an explicit objective over the solver itself: its coefficients, its order at each step, where it injects noise, when it stops. Timesteps were only the first variable.</p><div class="qf"><span class="qh">Handle</span>\(\min_{\text{solver}}\ \mathcal C\big(\Gamma,\,f^{\eta},\,f^{\mathrm{disc}}\big)\)</div></article>
       <article class="qc rv"><span class="qn">03</span><h3>Can we train models whose errors die out?</h3><p>The propagator is a property of the learned field, so training decides it. A model whose propagator contracts would absorb its own mistakes instead of amplifying them, and its Jacobian trace costs only a few Jacobian-vector products to estimate.</p><div class="qf"><span class="qh">Handle</span>\(\bar g(\sigma)=\tfrac1d\,\mathbb E\,\mathrm{Tr}\,\nabla_x v_\theta\) as a training signal</div></article>
-      <article class="qc rv"><span class="qn">04</span><h3>Is Γ the exchange rate for every inference shortcut?</h3><p>Feature caching, quantisation, early exits and small-model hand-offs each inject a local error at some step. Γⱼ says what that error costs at the output, so compute can be spent across steps the way EP-Flow spends step size.</p><div class="qf"><span class="qh">Handle</span>cost at the sample \(\approx\Gamma_j\,f_j\) for a perturbation at step \(j\)</div></article>
+      <article class="qc rv"><span class="qn">04</span><h3>Is Γ the exchange rate for every inference shortcut?</h3><p>Feature caching, quantization, early exits and small-model hand-offs each inject a local error at some step. Γⱼ says what that error costs at the output, so compute can be spent across steps the way EP-Flow spends step size.</p><div class="qf"><span class="qh">Handle</span>cost at the sample \(\approx\Gamma_j\,f_j\) for a perturbation at step \(j\)</div></article>
     </div>
   </div>
 </section>
@@ -551,10 +559,10 @@ const STG=[
  [String.raw`e_i=\underbrace{x^*_{i-1}+\int_i v^*(x^*_\tau)\,d\tau}_{\text{exact flow}}\;-\;\underbrace{\big(\tilde x_{i-1}+h_i\,v_\theta(\tilde x_{i-1})\big)}_{\text{Euler step}}`,'Write both updates over one step (∫ᵢ is the integral over step i).'],
  [String.raw`e_i=\htmlClass{k-jac}{e_{i-1}}+\int_i v^*(x^*_\tau)\,d\tau-h_i\,v_\theta(\tilde x_{i-1})`,'Collect the previous error.'],
  [String.raw`e_i=e_{i-1}+\int_i v^*(x^*_\tau)\htmlClass{add}{\underbrace{-\!\int_i v_\theta(x^*_\tau)+\!\int_i v_\theta(x^*_\tau)}_{=\,0}}\htmlClass{add a2}{\underbrace{-\,h_iv_\theta(x^*_{i-1})+h_iv_\theta(x^*_{i-1})}_{=\,0}}-h_iv_\theta(\tilde x_{i-1})`,'Add zero twice: the network along the exact path, and the network at the exact point.'],
- [String.raw`e_i=e_{i-1}+\htmlClass{k-eta}{\underbrace{\int_i (v^*\!-v_\theta)(x^*_\tau)}_{\eta_i\;\text{score error}}}+\htmlClass{k-del}{\underbrace{\int_i v_\theta(x^*_\tau)-h_iv_\theta(x^*_{i-1})}_{\delta_i\;\text{discretisation}}}+\htmlClass{k-jac}{\underbrace{h_i\big[v_\theta(x^*_{i-1})-v_\theta(\tilde x_{i-1})\big]}_{h_i\bar J_i\,e_{i-1}}}`,'Regroup into score error, discretisation error, and the old error pushed through the Jacobian.'],
- [String.raw`e_i=\htmlClass{k-jac}{\underbrace{(I+h_i\bar J_i)}_{P_i\;\text{propagator}}}\,e_{i-1}+\htmlClass{k-del}{\underbrace{\delta_i}_{f_i^{\mathrm{disc}}}}+\htmlClass{k-eta}{\underbrace{\eta_i}_{f_i^{\eta}}}`,'Propagator times old error, plus two forcings: discretisation and score error.'],
+ [String.raw`e_i=e_{i-1}+\htmlClass{k-eta}{\underbrace{\int_i (v^*\!-v_\theta)(x^*_\tau)}_{\eta_i\;\text{score error}}}+\htmlClass{k-del}{\underbrace{\int_i v_\theta(x^*_\tau)-h_iv_\theta(x^*_{i-1})}_{\delta_i\;\text{discretization}}}+\htmlClass{k-jac}{\underbrace{h_i\big[v_\theta(x^*_{i-1})-v_\theta(\tilde x_{i-1})\big]}_{h_i\bar J_i\,e_{i-1}}}`,'Regroup into score error, discretization error, and the old error pushed through the Jacobian.'],
+ [String.raw`e_i=\htmlClass{k-jac}{\underbrace{(I+h_i\bar J_i)}_{P_i\;\text{propagator}}}\,e_{i-1}+\htmlClass{k-del}{\underbrace{\delta_i}_{f_i^{\mathrm{disc}}}}+\htmlClass{k-eta}{\underbrace{\eta_i}_{f_i^{\eta}}}`,'Propagator times old error, plus two forcings: discretization and score error.'],
  [String.raw`e_N=\sum_{j}\htmlClass{k-jac}{\Gamma_j}\htmlClass{k-eta}{f_j^{\eta}}+\sum_{j}\htmlClass{k-jac}{\Gamma_j}\htmlClass{k-del}{f_j^{\mathrm{disc}}},\qquad \htmlClass{k-jac}{\Gamma_j}=\prod_{k>j}\big(I+h_kJ^*_k\big)`,'Unroll: each forcing reaches the sample only through its propagator Γⱼ.'],
- [String.raw`\mathcal C\;\lesssim\;\htmlClass{k-eta}{\underbrace{\rho_\infty\Big(\sum_j\Gamma_ja_j\Big)^2}_{\text{persistent bias}}}+\htmlClass{k-eta2}{\underbrace{\sum_j\Gamma_j^2\tilde V_j}_{\text{residual variance}}}+\htmlClass{k-del}{\underbrace{\sum_j\Gamma_j^2\tilde D_j}_{\text{truncation}}}`,'Take expectations: three error components, each weighted by Γ. EP-Flow minimises this over the step sizes.']
+ [String.raw`\mathcal C\;\lesssim\;\htmlClass{k-eta}{\underbrace{\rho_\infty\Big(\sum_j\Gamma_ja_j\Big)^2}_{\text{persistent bias}}}+\htmlClass{k-eta2}{\underbrace{\sum_j\Gamma_j^2\tilde V_j}_{\text{residual variance}}}+\htmlClass{k-del}{\underbrace{\sum_j\Gamma_j^2\tilde D_j}_{\text{truncation}}}`,'Take expectations: three error components, each weighted by Γ. EP-Flow minimizes this over the step sizes.']
 ];
 const stEl=$('#stage'),dotsEl=$('#dots');let cur=-1,playing=!RM,timer=0;
 dotsEl.innerHTML=STG.map((_,i)=>`<button type="button" data-i="${i}" aria-label="Step ${i+1}">${i+1}</button>`).join('');
@@ -573,8 +581,10 @@ function hutch(){
   let sum=0;
   for(let k=0;k<hk;k++){const th=rng(k)*Math.PI*2,q=a*Math.cos(th-ang)**2+b*Math.sin(th-ang)**2;sum+=q;const L=R*.55*q+10,x2=cx+L*Math.cos(th),y2=cy-L*Math.sin(th),last=k===hk-1&&!RM;o+=`<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${last?'#d8ef7a':'#4be3a1'}" stroke-opacity="${last?1:.45}" stroke-width="2" stroke-linecap="round"/>`}
   o+=`<circle cx="${cx}" cy="${cy}" r="3.5" fill="#fff"/>`;
-  o+=`<text x="186" y="62" fill="#9fb2a8" font-size="12">probes n = ${hk}</text><text x="186" y="92" fill="#fff" font-size="18" style="font-weight:600">ḡ ≈ ${hk?(sum/hk).toFixed(2):'–'}</text><text x="186" y="116" fill="#9fb2a8" font-size="12">exact: ${((a+b)/2).toFixed(2)}</text>`;
   hz.innerHTML=o;
+  const K=t=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return t}};
+  const gv=hk?(sum/hk).toFixed(2):String.raw`	ext{--}`;
+  $('#hlab').innerHTML=`<span class="ml" style="left:57%;top:34%"><span class="mw">probes </span>${K(`n=${hk}`)}</span><span class="ml big" style="left:57%;top:53%;color:#fff">${K(String.raw`\bar g\approx `+gv)}</span><span class="ml" style="left:57%;top:72%"><span class="mw">exact </span>${K(String.raw`\tfrac1d\,\mathrm{Tr}\,J=`+((a+b)/2).toFixed(2))}</span>`;
 }
 hutch();
 if(!RM)whenSeen(hz,()=>{let wait=0;setInterval(()=>{if(hk>=40){if(++wait<6)return;wait=0;hk=0}hk++;hutch()},240)});
@@ -583,11 +593,11 @@ document.querySelectorAll('.errs line').forEach((l,i)=>l.animate([{opacity:0},{o
 
 /* schedule ladder (Tables 7, 8, 10; metrics from Table 1) */
 const SCH={
- flux:{name:'FLUX.1-dev',base:'Uniform',unit:'t',map:v=>(0.99-v)/0.98,ends:['t = 0.99','t = 0.01'],metric:'GenEval',
+ flux:{name:'FLUX.1-dev',base:'Uniform',unit:'t',map:v=>(0.99-v)/0.98,ends:[String.raw`t=0.99`,String.raw`t=0.01`],metric:'GenEval',
   d:{4:[[.99,.745,.5,.255,.01],[.99,.777,.52,.246,.01],'0.332','0.368'],6:[[.99,.827,.663,.5,.337,.173,.01],[.99,.84,.701,.552,.374,.204,.01],'0.472','0.495'],8:[[.99,.868,.745,.623,.5,.378,.255,.133,.01],[.99,.872,.754,.636,.506,.371,.243,.118,.01],'0.550','0.559'],10:[[.99,.892,.794,.696,.598,.5,.402,.304,.206,.108,.01],[.99,.9,.811,.724,.635,.542,.436,.324,.239,.123,.01],'0.5813','0.5814']}},
- sd:{name:'SD v1.5',base:'logSNR',unit:'discrete timesteps',map:v=>(999-v)/999,ends:['999','0'],metric:'GenEval',
+ sd:{name:'SD v1.5',base:'logSNR',unit:'discrete timesteps',map:v=>(999-v)/999,ends:[String.raw`t=999`,String.raw`t=0`],metric:'GenEval',
   d:{4:[[999,681,233,20,0],[999,628,359,30,0],'0.261','0.307'],6:[[999,803,538,233,52,7,0],[999,836,671,516,349,3,0],'0.356','0.367'],8:[[999,858,681,461,233,81,20,4,0],[999,870,728,581,440,252,53,3,0],'0.379','0.390'],10:[[999,989,969,932,865,753,597,425,265,125,1],[999,906,814,711,601,497,390,244,74,17,1],'0.399','0.407']}},
- edm2:{name:'EDM2',base:'Karras',unit:'log σ',map:v=>(Math.log(80)-Math.log(v))/(Math.log(80)-Math.log(.002)),ends:['σ = 80','σ = 0.002'],metric:'FD-DINOv2',
+ edm2:{name:'EDM2',base:'Karras',unit:'log σ',map:v=>(Math.log(80)-Math.log(v))/(Math.log(80)-Math.log(.002)),ends:[String.raw`\sigma=80`,String.raw`\sigma=0.002`],metric:'FD-DINOv2',
   d:{5:[[80,24.4083,5.8389,.9654,.0851,.002],[80,20.7148,3.974,.4514,.0873,.002],'614.35','509.59'],10:[[80,45.3137,24.4083,12.3816,5.8389,2.5152,.9654,.3183,.0851,.0167,.002],[80,50.3272,28.704,12.3086,10.2556,2.6545,.7812,.3018,.1411,.0691,.002],'166.76','148.68'],15:[[80,55.0508,37.0918,24.4083,15.6401,9.7232,5.8389,3.3686,1.8543,.9654,.47,.2107,.0851,.03,.0088,.002],[80,54.6593,36.4185,23.536,14.6304,8.6216,4.6823,2.246,1.275,.6851,.3521,.1754,.0852,.0303,.0089,.002],'111.86','104.98']}}
 };
 const ls={m:'flux',n:'6',p:1};const lad=$('#lad');let lA=0;
@@ -600,10 +610,10 @@ function drawLad(){
   D[0].forEach((b,i)=>{const xb=X(b),xm=xb+(X(D[1][i])-xb)*p,ym=y0+(y1-y0)*p;o+=`<line x1="${xb.toFixed(1)}" y1="${y0}" x2="${xm.toFixed(1)}" y2="${ym.toFixed(1)}" stroke="#4be3a1" stroke-opacity=".35" stroke-width="1.5"/>`});
   D[0].forEach(b=>{o+=`<circle cx="${X(b).toFixed(1)}" cy="${y0}" r="5.5" fill="#08100c" stroke="#8fa499" stroke-width="2"/>`});
   D[1].forEach((e,i)=>{const xb=X(D[0][i]),xm=xb+(X(e)-xb)*p,ym=y0+(y1-y0)*p;o+=`<circle cx="${xm.toFixed(1)}" cy="${ym.toFixed(1)}" r="6" fill="#4be3a1"/>`});
-  o+=`<text x="${L}" y="${Ht-14}">${esc(M.ends[0])}, noise</text><text x="${L+pw}" y="${Ht-14}" text-anchor="end">${esc(M.ends[1])}, data</text>`;
+  const K2=t=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}};const e0=$('#le0'),e1=$('#le1');e0.innerHTML=`${K2(M.ends[0])} <span>noise</span>`;e1.innerHTML=`<span>data</span> ${K2(M.ends[1])}`;e0.style.left=L+'px';e1.style.right=R+'px';
   lad.innerHTML=o;
 }
-function lInfo(){const M=SCH[ls.m],D=M.d[ls.n],low=M.metric==='FD-DINOv2';$('#lchip').innerHTML=`${esc(M.metric)} ${low?'↓':'↑'} <b>${D[2]} → ${D[3]}</b>`;$('#lnote').textContent=`${M.name}, ${ls.n} NFE, initialised from ${M.base}. Axis: ${M.unit}.`}
+function lInfo(){const M=SCH[ls.m],D=M.d[ls.n],low=M.metric==='FD-DINOv2';$('#lchip').innerHTML=`${esc(M.metric)} ${low?'↓':'↑'} <b>${D[2]} → ${D[3]}</b>`;$('#lnote').textContent=`${M.name}, ${ls.n} NFE, initialized from ${M.base}. Axis: ${M.unit}.`}
 function playLad(){lInfo();if(RM){ls.p=1;drawLad();return}cancelAnimationFrame(lA);const t0=performance.now();const st=n=>{const t=Math.min(1,(n-t0)/1300);ls.p=t<.2?0:1-(1-(t-.2)/.8)**3;drawLad();if(t<1)lA=requestAnimationFrame(st)};lA=requestAnimationFrame(st)}
 $('#lmodel').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;ls.m=b.dataset.m;const ks=Object.keys(SCH[ls.m].d);if(!ks.includes(ls.n))ls.n=ks[1]||ks[0];segs();playLad()});
 $('#lnfe').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;ls.n=b.dataset.n;segs();playLad()});
