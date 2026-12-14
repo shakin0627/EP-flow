@@ -73,7 +73,6 @@ nav.top{background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 svg text{font:13px var(--sans);fill:#8fa499}
 #streamFig{min-height:400px}
-#rollFig{min-height:330px}
 #driftFig{min-height:440px}
 .dchips{display:flex;flex-wrap:wrap;gap:8px}
 .dc{display:inline-flex;align-items:center;gap:8px;padding:5px 13px 5px 5px;border-radius:999px;border:1px solid var(--kl);background:var(--k2);font:14px var(--sans);color:#7f9389;transition:color .25s,border-color .25s,box-shadow .25s}
@@ -364,7 +363,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <section class="band" id="schedules" style="padding-top:0">
   <div class="wrap">
     <h2>Where EP-Flow moves the steps</h2>
-    <p class="lede">A toy model first, then the optimized schedules from the paper, then why they move only a little. Same solver, same endpoints, same NFE.</p>
+    <p class="lede">A toy model first, then the optimized schedules from the paper. Same solver, same endpoints, same NFE.</p>
     <div class="panel" style="margin-bottom:20px">
       <div class="ph">
         <h3>Toy model: each step's error, at the sample</h3>
@@ -386,17 +385,6 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
       </div>
       <div class="fig" id="ladFig"><div class="lends"><span id="le0"></span><span id="le1"></span></div><svg id="lad" role="img" aria-label="Baseline and EP-Flow timesteps with lines joining matching nodes"></svg></div>
       <div class="pf"><span class="chip" id="lchip"></span><p class="note" id="lnote"></p></div>
-    </div>
-    <div class="panel" style="margin-top:20px">
-      <div class="ph">
-        <h3>A short roll downhill</h3>
-        <button class="kbtn" id="rreplay" type="button"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7a4.5 4.5 0 1 0 1.4-3.3M2.5 1.5v2.6h2.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Replay</button>
-      </div>
-      <div class="fig" id="rollFig"><svg id="roll" role="img" aria-label="A ball starts at a standard schedule on a bumpy cost landscape, rolls a short way into the nearest basin, and a deeper basin further away is marked as open"></svg></div>
-      <div class="pf">
-        <div class="dchips" id="rbeats"><span class="dc" style="--c:#c9dbd1"><b>1</b>start from a standard schedule</span><span class="dc" style="--c:#4be3a1"><b>2</b>small moves downhill: cost falls</span><span class="dc" style="--c:#4be3a1"><b>3</b>quality proxy improves with it</span><span class="dc" style="--c:#d8ef7a"><b>4</b>deeper minima need a global optimizer</span></div>
-        <p class="note">Illustration, not the real landscape. The parameterization only allows small moves, so EP-Flow settles in the nearest basin.</p>
-      </div>
     </div>
   </div>
 </section>
@@ -690,48 +678,6 @@ if(RM)$('#dplay').textContent='Play';
   pv.addEventListener('click',()=>go(cur-1));nx.addEventListener('click',()=>go(cur+1));
   oq.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
   let tq=0;oq.addEventListener('scroll',()=>{cancelAnimationFrame(tq);tq=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);upd();
-}
-
-/* rolling downhill (illustration) */
-{
-  const rz=$('#roll'),bt=[...document.querySelectorAll('#rbeats .dc')];
-  const F=x=>.72-.30*Math.exp(-(((x-.33)/.11)**2))-.52*Math.exp(-(((x-.80)/.07)**2))+.014*Math.sin(x*29)+.12*(x-.5)**2;
-  const dF=x=>(F(x+1e-4)-F(x-1e-4))/2e-4,X0=.235,XD=.80;
-  const path=[X0];{let x=X0;for(let i=0;i<6000;i++){x-=.0016*dF(x);if(i%20===0)path.push(x)}path.push(x)}
-  const XM=path[path.length-1],US=[];for(let i=0;i<=200;i++)US.push(i/200);
-  const cs=US.map(F),cmin=Math.min(...cs),cmax=Math.max(...cs);
-  const T1=700,T2=3600,T3=4500,T4=5300;let t0=0,raf=0,tNow=RM?1e9:0;
-  function draw(t){
-    const W=rz.clientWidth,H=rz.clientHeight;if(!W)return;
-    const nar=W<600,L=nar?16:60,R=nar?16:40,top=nar?70:46,bot=H-40,pw=W-L-R,X=u=>L+u*pw,Y=c=>bot-(c-cmin)/(cmax-cmin)*(bot-top),f1=v=>v.toFixed(1);
-    const pr=Math.min(1,Math.max(0,(t-T1)/(T2-T1))),ep=1-(1-pr)**2.2,idx=Math.min(path.length-1,Math.floor(ep*(path.length-1))),xb=path[idx];
-    let o=`<defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4be3a1" stop-opacity=".10"/><stop offset="1" stop-color="#4be3a1" stop-opacity="0"/></linearGradient></defs>`;
-    const pts=US.map(u=>`${f1(X(u))},${f1(Y(F(u)))}`).join(' ');
-    o+=`<polygon points="${f1(X(0))},${bot} ${pts} ${f1(X(1))},${bot}" fill="url(#rg)"/><polyline points="${pts}" fill="none" stroke="#c9dbd1" stroke-width="2.2" stroke-linejoin="round"/>`;
-    if(!nar)o+=`<text x="${L}" y="${top-18}" style="fill:#9fb2a8">cost</text>`;o+=`<text x="${L}" y="${bot+28}" style="fill:#6c7b73">${nar?'schedules':'schedules (one slice of a high-dimensional space)'}</text>`;
-    // deeper basin and the open hop
-    const yd=Y(F(XD));o+=`<text x="${f1(X(XD))}" y="${f1(yd+24)}" text-anchor="middle" style="fill:${t>=T4?'#d8ef7a':'#6c7b73'}">deeper minimum?</text>`;
-    if(t>=T4){const a=Math.min(1,(t-T4)/700),x1=X(XM),y1=Y(F(XM))-22,x2=X(XD),y2=Math.min(Y(F(XD-.09)),Y(F(XD+.09)))-8;let hy=1e9;for(let u=XM;u<=XD;u+=.01)hy=Math.min(hy,Y(F(u)));const ya=Math.max(top-6,hy-26),cx=(x1+x2)/2,cy=2*ya-(y1+y2)/2;
-      o+=`<path d="M${f1(x1)},${f1(y1)} Q${f1(cx)},${f1(cy)} ${f1(x2)},${f1(y2)}" fill="none" stroke="#d8ef7a" stroke-width="2" stroke-dasharray="5 6" opacity="${a.toFixed(2)}"/><path d="M${f1(x2-6)},${f1(y2-9)} L${f1(x2)},${f1(y2)} L${f1(x2+6)},${f1(y2-9)}" fill="none" stroke="#d8ef7a" stroke-width="2" stroke-linecap="round" opacity="${a.toFixed(2)}"/>`;
-      o+=`<text x="${f1(cx)}" y="${f1(ya-10)}" text-anchor="middle" style="fill:#d8ef7a;opacity:${a.toFixed(2)}">a global optimizer?</text>`}
-    // start marker and trail
-    const xs0=X(X0),ys0=Y(F(X0));o+=`<circle cx="${f1(xs0)}" cy="${f1(ys0)}" r="7" fill="none" stroke="#c9dbd1" stroke-width="2"/><text x="${f1(xs0-12)}" y="${f1(ys0+18)}" text-anchor="end" style="fill:#c9dbd1">${nar?'start':'standard schedule'}</text>`;
-    for(let i=0;i<idx;i+=Math.max(1,Math.floor(path.length/40))){const u=path[i];o+=`<circle cx="${f1(X(u))}" cy="${f1(Y(F(u))-9)}" r="2" fill="#4be3a1" fill-opacity=".45"/>`}
-    const xbp=X(xb),ybp=Y(F(xb))-9;o+=`<circle cx="${f1(xbp)}" cy="${f1(ybp)}" r="16" fill="#4be3a1" fill-opacity=".12"/><circle cx="${f1(xbp)}" cy="${f1(ybp)}" r="9" fill="#4be3a1"/>`;
-    if(t>=T2)o+=`<text x="${f1(xbp)}" y="${f1(ybp+34)}" text-anchor="middle" style="fill:#4be3a1;font-weight:600">EP-Flow</text>`;
-    // meters: cost and quality proxy move together
-    const mx=nar?L:X(1)-190,my=nar?top-52:top-30,mw=nar?Math.min(150,pw/2-40):130,q=ep;
-    const bar=(y,lab,v,c)=>`<text x="${mx}" y="${y+4}" style="fill:#9fb2a8">${lab}</text><rect x="${mx+(nar?0:60)}" y="${y+(nar?10:-4)}" width="${mw}" height="7" rx="3.5" fill="#16231d"/><rect x="${mx+(nar?0:60)}" y="${y+(nar?10:-4)}" width="${f1(mw*v)}" height="7" rx="3.5" fill="${c}"/>`;
-    if(nar){o+=bar(my,'cost',1-.38*q,'#c9dbd1');o+=`<g transform="translate(${f1(pw/2+8)},0)">${bar(my,'quality proxy',.45+.3*q,'#4be3a1')}</g>`}
-    else{o+=bar(my,'cost',1-.38*q,'#c9dbd1')+bar(my+22,'quality',.45+.3*q,'#4be3a1')}
-    rz.innerHTML=o;
-    const ph=t<T1?0:t<T2?1:t<T4?2:3;bt.forEach((b,i)=>b.classList.toggle('on',i<=ph));
-  }
-  const loop=n=>{if(!t0)t0=n;tNow=n-t0;draw(tNow);if(tNow<T4+800)raf=requestAnimationFrame(loop)};
-  function play(){cancelAnimationFrame(raf);if(RM){tNow=1e9;draw(tNow);return}t0=0;raf=requestAnimationFrame(loop)}
-  $('#rreplay').addEventListener('click',play);
-  new ResizeObserver(()=>draw(tNow)).observe(rz);
-  draw(tNow);whenSeen(rz,play);
 }
 
 /* toy error streams (schedules section) */
