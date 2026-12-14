@@ -110,7 +110,26 @@ svg text{font:13px var(--sans);fill:#8fa499}
 .mp figcaption b{display:block;color:#fff;font-weight:600;font-size:18px;margin-bottom:4px}
 .mp figcaption .katex{color:#fff}
 .kick{font:600 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--g);margin-bottom:12px}
-.oq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.oqhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px 28px;margin-bottom:22px}
+.oqnav{display:flex;align-items:center;gap:12px}
+.oqb{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);font:18px var(--sans);cursor:pointer;transition:background .2s,border-color .2s,opacity .2s}
+.oqb:hover:not(:disabled){border-color:var(--g);color:var(--g)}
+.oqb:disabled{opacity:.35;cursor:default}
+.oqd{display:flex;gap:7px}
+.oqd button{width:8px;height:8px;padding:0;border:0;border-radius:4px;background:#c9d6d0;cursor:pointer;transition:width .3s,background .3s}
+.oqd button[aria-current="true"]{width:24px;background:var(--g)}
+.oq{display:grid;grid-auto-flow:column;grid-auto-columns:min(880px,88%);gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px 2px 8px;margin:-2px -2px 0;outline:none}
+.oq::-webkit-scrollbar{display:none}
+.oq .qc{scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:10px 36px;align-items:center;min-height:330px}
+.qt{display:flex;flex-direction:column;height:100%}
+.qa{width:100%;height:auto;overflow:visible}
+.qa path{fill:none;stroke-width:2.2;stroke-linecap:round}
+.qa text{font:12px var(--sans);fill:var(--mut)}
+.qa .w1{stroke:var(--g)}.qa .w2{stroke:#9cc9b4;stroke-dasharray:5 5}.qa .w3{stroke:var(--ink);stroke-width:2.6}
+.qa .fan0 path{stroke:#b5c4bd}.qa .fan1 path{stroke:var(--g)}
+.qa .t0{stroke:#b5c4bd}.qa .t1{stroke:var(--g);stroke-dasharray:5 5}.qa .pu,.qa .pu2{stroke:var(--g);stroke-width:3}.qa circle{fill:var(--g)}
+.qc.on .w2,.qc.on .t1{animation:qdash 1.6s linear infinite}
+@keyframes qdash{to{stroke-dashoffset:-20}}
 .qc{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 28px 24px;display:flex;flex-direction:column;position:relative;overflow:hidden}
 .qc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--g);transform:scaleY(.25);transform-origin:top;transition:transform .5s}
 .qc:hover::before{transform:none}
@@ -232,7 +251,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .rv{transition:opacity .7s,transform .7s}
 .rv.pre{opacity:0;transform:translateY(18px)}
 @media(max-width:980px){.cards{grid-template-columns:minmax(0,1fr)}.card{flex-direction:row}.card .mini{flex:0 0 42%;aspect-ratio:auto;min-height:190px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sgrid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.mgrid,.meta,.pgrid,.oq{grid-template-columns:minmax(0,1fr)}.card{flex-direction:column}.card .mini{aspect-ratio:16/8.5;min-height:0}}
+@media(max-width:760px){.mgrid,.meta,.pgrid{grid-template-columns:minmax(0,1fr)}.oq .qc{grid-template-columns:minmax(0,1fr);min-height:0}.qa{order:-1;max-width:170px}.card{flex-direction:column}.card .mini{aspect-ratio:16/8.5;min-height:0}}
 @media(max-width:600px){#streamFig{min-height:330px}#driftFig{min-height:500px}.wd{display:none}.qc{padding:22px 20px}.eqbox .katex{font-size:1.02em}.eqbox{justify-content:flex-start}.dr{grid-template-columns:3.4em minmax(0,1fr) 7.6em;gap:8px}.dp .ax{margin-left:calc(3.4em + 8px);margin-right:calc(7.6em + 8px)}.bar{grid-template-columns:8em minmax(0,1fr) 3.4em}.brand span{display:none}.thumbs{gap:6px}.ph,.pf,.player{padding-left:16px;padding-right:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -412,12 +431,29 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <div class="wrap">
     <p class="kick">Open questions</p>
     <h2>What the propagator–forcing view makes possible next</h2>
-    <p class="lede">EP-Flow uses the framework for one decision: where to put the steps. But the framework prices every error a sampler makes, at the step where it is made. We think it opens these problems.</p>
-    <div class="oq">
-      <article class="qc rv"><span class="qn">01</span><h3>Can a sampler cancel its own score error?</h3><p>Score errors at distant times stay correlated at ρ∞ ≈ 0.76 on FLUX.1-dev: the network repeats much the same mistake all the way down. A schedule can only re-weight that error. A predictable error is a cancellable one.</p><div class="qf"><span class="qh">Handle</span>the persistent part \(\rho_\infty\sigma(\mu)\sigma(\mu')\) has rank one in time</div></article>
-      <article class="qc rv"><span class="qn">02</span><h3>What does a solver designed for Γ look like?</h3><p>Today's solvers are built to shrink local truncation error. The bound here is an explicit objective over the solver itself: its coefficients, its order at each step, where it injects noise, when it stops. Timesteps were only the first variable.</p><div class="qf"><span class="qh">Handle</span>\(\min_{\text{solver}}\ \mathcal C\big(\Gamma,\,f^{\eta},\,f^{\mathrm{disc}}\big)\)</div></article>
-      <article class="qc rv"><span class="qn">03</span><h3>Can we train models whose errors die out?</h3><p>The propagator is a property of the learned field, so training decides it. A model whose propagator contracts would absorb its own mistakes instead of amplifying them, and its Jacobian trace costs only a few Jacobian-vector products to estimate.</p><div class="qf"><span class="qh">Handle</span>\(\bar g(\sigma)=\tfrac1d\,\mathbb E\,\mathrm{Tr}\,\nabla_x v_\theta\) as a training signal</div></article>
-      <article class="qc rv"><span class="qn">04</span><h3>Is Γ the exchange rate for every inference shortcut?</h3><p>Feature caching, quantization, early exits and small-model hand-offs each inject a local error at some step. Γⱼ says what that error costs at the output, so compute can be spent across steps the way EP-Flow spends step size.</p><div class="qf"><span class="qh">Handle</span>cost at the sample \(\approx\Gamma_j\,f_j\) for a perturbation at step \(j\)</div></article>
+    <div class="oqhead">
+      <p class="lede" style="margin:0">EP-Flow uses the framework for one decision: where the steps go. It opens three bigger problems.</p>
+      <div class="oqnav"><button class="oqb" id="oqp" type="button" aria-label="Previous question">&larr;</button><span class="oqd" id="oqd"></span><button class="oqb" id="oqn" type="button" aria-label="Next question">&rarr;</button></div>
+    </div>
+    <div class="oq" id="oq" tabindex="0" aria-label="Open questions, scroll sideways">
+      <article class="qc">
+        <div class="qt"><span class="qn">01</span><h3>Can a sampler cancel its own network error?</h3>
+        <p>On FLUX.1-dev the network's errors at distant times stay correlated, \(\rho_\infty\approx0.76\): it makes much the same mistake all the way down. A schedule can only re-weight that error. An error this predictable could be estimated during sampling and removed, the way a control loop removes a steady bias.</p>
+        <div class="qf"><span class="qh">Handle</span><span>the persistent part \(\rho_\infty\,\sigma(\mu)\,\sigma(\mu')\) is rank one in time: one direction to estimate</span></div></div>
+        <svg class="qa" viewBox="0 0 200 150" aria-hidden="true"><text x="8" y="12">network error</text><path class="w1" d="M8 36 C 38 20, 62 20, 92 36 S 146 52, 192 36"/><text x="8" y="66">estimated correction</text><path class="w2" d="M8 90 C 38 106, 62 106, 92 90 S 146 74, 192 90"/><text x="8" y="122">what reaches the sample</text><path class="w3" d="M8 140 H 192"/></svg>
+      </article>
+      <article class="qc">
+        <div class="qt"><span class="qn">02</span><h3>Should we train the propagator, not just the velocity?</h3>
+        <p>Flow matching fits \(v_\theta\) point by point and never asks how its errors grow. Yet \(\Gamma\) is a property of the learned field, and its trace costs a few Jacobian-vector products. A model trained to contract would absorb its own mistakes. Do consistency-style models already work this way, and can training alone give few-step generation without distillation?</p>
+        <div class="qf"><span class="qh">Handle</span><span>\(\bar g(\sigma)=\tfrac1d\,\mathbb E\,\mathrm{Tr}\,\nabla_x v_\theta\) as a training signal</span></div></div>
+        <svg class="qa" viewBox="0 0 200 150" aria-hidden="true"><g class="fan0"><path d="M10 75 L 92 33"/><path d="M10 75 L 92 54"/><path d="M10 75 L 92 75"/><path d="M10 75 L 92 96"/><path d="M10 75 L 92 117"/></g><g class="fan1"><path d="M108 40 L 190 68"/><path d="M108 57 L 190 71.5"/><path d="M108 75 L 190 75"/><path d="M108 93 L 190 78.5"/><path d="M108 110 L 190 82"/></g><text x="10" y="144">expands</text><text x="190" y="144" text-anchor="end">contracts</text></svg>
+      </article>
+      <article class="qc">
+        <div class="qt"><span class="qn">03</span><h3>Errors and edits are both forcings. When should control act?</h3>
+        <p>Guidance, editing, reward steering and watermarking all push the sampler on purpose. The framework treats a push exactly like an error: at step \(j\) it reaches the sample as \(\Gamma_j u_j\). Their timing, set by hand today, becomes an optimization problem: push where \(\Gamma\) is large to steer cheaply, where it is small to stay faithful.</p>
+        <div class="qf"><span class="qh">Handle</span><span>effect at the sample of a push \(u_j\) at step \(j\): \(\Gamma_j\,u_j\)</span></div></div>
+        <svg class="qa" viewBox="0 0 200 150" aria-hidden="true"><path class="t0" d="M10 118 C 60 108, 110 80, 190 40"/><path class="t1" d="M46 110 C 90 92, 130 50, 190 14"/><path class="pu" d="M46 112 L 46 96"/><path class="pu2" d="M190 40 L 190 20"/><circle cx="46" cy="112" r="3.5"/><text x="34" y="140">small push, early</text><text x="196" y="102" text-anchor="end">large effect</text><text x="196" y="116" text-anchor="end">at the sample</text></svg>
+      </article>
     </div>
   </div>
 </section>
@@ -641,6 +677,19 @@ if(RM)$('#dplay').textContent='Play';
   draw(RM?.5:hv);if(RM)hs.value=.5;
   if(io)new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe($('#mA'));
   if(!RM)whenSeen($('#mA'),()=>{if(!run){run=true;requestAnimationFrame(tick)}});
+}
+
+/* open questions carousel */
+{
+  const oq=$('#oq'),cs=[...oq.children],dd=$('#oqd'),pv=$('#oqp'),nx=$('#oqn');let cur=0;
+  cs.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Question '+(i+1));b.addEventListener('click',()=>go(i));dd.appendChild(b)});
+  const step=()=>cs.length>1?cs[1].offsetLeft-cs[0].offsetLeft:1;
+  function go(i){i=Math.max(0,Math.min(cs.length-1,i));oq.scrollTo({left:step()*i,behavior:RM?'auto':'smooth'})}
+  function upd(){cur=Math.round(oq.scrollLeft/step());const end=oq.scrollLeft+oq.clientWidth>=oq.scrollWidth-4;if(end)cur=cs.length-1;
+    [...dd.children].forEach((b,i)=>b.setAttribute('aria-current',i===cur));cs.forEach((c,i)=>c.classList.toggle('on',i===cur));pv.disabled=cur===0;nx.disabled=cur===cs.length-1}
+  pv.addEventListener('click',()=>go(cur-1));nx.addEventListener('click',()=>go(cur+1));
+  oq.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}else if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+  let tq=0;oq.addEventListener('scroll',()=>{cancelAnimationFrame(tq);tq=requestAnimationFrame(upd)},{passive:true});addEventListener('resize',upd);upd();
 }
 
 /* toy error streams (schedules section) */
