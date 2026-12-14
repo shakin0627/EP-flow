@@ -52,7 +52,8 @@ nav.top{background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom
 .authors a:hover{text-decoration-color:var(--g)}
 .authors sup,.affil sup{font-size:.62em;color:var(--g);margin-left:1px}
 .affil{margin:4px 0 0;font:14px var(--sans);color:var(--mut);display:flex;flex-wrap:wrap;gap:0 14px}
-.affil span{white-space:nowrap}
+.affil span{white-space:nowrap;display:inline-flex;align-items:center}
+.affil .ai{width:20px;height:20px;margin-left:5px;flex:none}
 .links{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:500 15px var(--sans);cursor:pointer}
 .btn:hover{border-color:var(--ink);text-decoration:none}
@@ -67,6 +68,7 @@ nav.top{background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom
 .seg{display:inline-flex;flex-wrap:wrap;background:var(--k2);border:1px solid var(--kl);border-radius:22px;padding:3px}
 .seg button{min-height:38px;padding:0 14px;border:0;border-radius:999px;background:none;color:#9fb2a8;font:500 14px var(--sans);cursor:pointer;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--m);color:#04130b}
+.seg[hidden]{display:none}
 .kbtn{min-height:38px;padding:0 14px;border:1px solid var(--kl);border-radius:999px;background:var(--k2);color:var(--kt);font:500 14px var(--sans);cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .kbtn:hover{border-color:var(--m)}
 .fig{position:relative;min-height:340px}
@@ -267,7 +269,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <div class="meta">
       <div>
         <p class="authors"><span>Keying Xie<sup>1,2</sup></span><span><a href="https://huuxiaobin.github.io/">Xiaobin Hu</a><sup>2</sup></span><span><a href="https://hongweilibran.github.io/">Hongwei Bran Li</a><sup>2</sup></span></p>
-        <p class="affil"><span><sup>1</sup>Tsinghua University</span><span><sup>2</sup>National University of Singapore</span></p>
+        <p class="affil"><span><sup>1</sup>Tsinghua University<svg class="ai" viewBox="0 0 24 20" aria-hidden="true"><path d="M6.5 6.2 Q12 -0.6 17.5 6.2Z" fill="#efe3f5" stroke="#6a2c8c" stroke-width="1" stroke-linejoin="round"/><circle cx="12" cy="1.6" r="1" fill="#6a2c8c"/><rect x="1.5" y="6" width="21" height="2" rx=".6" fill="#6a2c8c"/><path d="M2.5 8 H21.5 V19 H14.6 V13.4 A2.6 2.6 0 0 0 9.4 13.4 V19 H2.5Z" fill="#fbf7fd" stroke="#6a2c8c" stroke-width="1" stroke-linejoin="round"/><path d="M4.6 9.4 V18 M7 9.4 V18 M17 9.4 V18 M19.4 9.4 V18" stroke="#6a2c8c" stroke-width=".9" stroke-linecap="round"/><rect x="10.2" y="8.7" width="3.6" height="1.7" rx=".4" fill="#6a2c8c"/><path d="M1 19.2 H23" stroke="#6a2c8c" stroke-width="1.2" stroke-linecap="round"/></svg></span><span><sup>2</sup>National University of Singapore<svg class="ai" viewBox="0 0 24 24" aria-hidden="true"><circle cx="20.60" cy="12.40" r="3.1" fill="#ef7c00"/><circle cx="19.45" cy="16.70" r="3.1" fill="#ef7c00"/><circle cx="16.30" cy="19.85" r="3.1" fill="#ef7c00"/><circle cx="12.00" cy="21.00" r="3.1" fill="#ef7c00"/><circle cx="7.70" cy="19.85" r="3.1" fill="#ef7c00"/><circle cx="4.55" cy="16.70" r="3.1" fill="#ef7c00"/><circle cx="3.40" cy="12.40" r="3.1" fill="#ef7c00"/><circle cx="4.55" cy="8.10" r="3.1" fill="#ef7c00"/><circle cx="7.70" cy="4.95" r="3.1" fill="#ef7c00"/><circle cx="12.00" cy="3.80" r="3.1" fill="#ef7c00"/><circle cx="16.30" cy="4.95" r="3.1" fill="#ef7c00"/><circle cx="19.45" cy="8.10" r="3.1" fill="#ef7c00"/><circle cx="12" cy="12.4" r="8.6" fill="#ef7c00"/><circle cx="7.6" cy="7.4" r="2" fill="#ffd8a3" stroke="#c96400" stroke-width=".6"/><circle cx="16.4" cy="7.4" r="2" fill="#ffd8a3" stroke="#c96400" stroke-width=".6"/><circle cx="12" cy="13" r="6.2" fill="#ffe4bd"/><circle cx="9.7" cy="12" r=".95" fill="#003d7c"/><circle cx="14.3" cy="12" r=".95" fill="#003d7c"/><circle cx="8.4" cy="14.6" r="1.1" fill="#ffb08a" fill-opacity=".8"/><circle cx="15.6" cy="14.6" r="1.1" fill="#ffb08a" fill-opacity=".8"/><path d="M11 14.1 H13 L12 15.2Z" fill="#7a3b12" stroke="#7a3b12" stroke-width=".5" stroke-linejoin="round"/><path d="M10.6 16.1 Q12 17.3 12 15.6 Q12 17.3 13.4 16.1" fill="none" stroke="#7a3b12" stroke-width=".7" stroke-linecap="round"/></svg></span></p>
         <div class="links">
           <a class="btn pri" href="https://openreview.net/forum?id=2hnMITiNob">OpenReview</a>
           <a class="btn" href="https://openreview.net/pdf?id=2hnMITiNob">PDF</a>
@@ -381,6 +383,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
     <div class="panel">
       <div class="ph">
         <div class="seg" role="group" aria-label="Model" id="lmodel"></div>
+        <div class="seg" role="group" aria-label="Dataset" id="ldata" hidden></div>
         <div class="seg" role="group" aria-label="NFE" id="lnfe"></div>
       </div>
       <div class="fig" id="ladFig"><div class="lends"><span id="le0"></span><span id="le1"></span></div><svg id="lad" role="img" aria-label="Baseline and EP-Flow timesteps with lines joining matching nodes"></svg></div>
@@ -776,14 +779,19 @@ const SCH={
   d:{4:[[.99,.745,.5,.255,.01],[.99,.777,.52,.246,.01],'0.332','0.368'],6:[[.99,.827,.663,.5,.337,.173,.01],[.99,.84,.701,.552,.374,.204,.01],'0.472','0.495'],8:[[.99,.868,.745,.623,.5,.378,.255,.133,.01],[.99,.872,.754,.636,.506,.371,.243,.118,.01],'0.550','0.559'],10:[[.99,.892,.794,.696,.598,.5,.402,.304,.206,.108,.01],[.99,.9,.811,.724,.635,.542,.436,.324,.239,.123,.01],'0.5813','0.5814']}},
  sd:{name:'SD v1.5',base:'logSNR',unit:'discrete timesteps',map:v=>(999-v)/999,ends:[String.raw`t=999`,String.raw`t=0`],metric:'GenEval',
   d:{4:[[999,681,233,20,0],[999,628,359,30,0],'0.261','0.307'],6:[[999,803,538,233,52,7,0],[999,836,671,516,349,3,0],'0.356','0.367'],8:[[999,858,681,461,233,81,20,4,0],[999,870,728,581,440,252,53,3,0],'0.379','0.390'],10:[[999,989,969,932,865,753,597,425,265,125,1],[999,906,814,711,601,497,390,244,74,17,1],'0.399','0.407']}},
+ edm:{name:'EDM',base:'Karras',unit:'log σ',map:v=>v<=0?1:(Math.log(80)-Math.log(v))/(Math.log(80)-Math.log(.002)),ends:[String.raw`\sigma=80`,String.raw`\sigma=0`],note:'last step goes to σ = 0',metric:'FID',
+  sets:{c10:{name:'CIFAR-10',d:{6:[[80,30.1833,9.7232,2.5152,.47,.0515,0],[80,15.0198,2.6808,1.1802,.1249,.0191,0],'36.97','28.02'],10:[[80,45.3137,24.4083,12.3816,5.8389,2.5152,.9654,.3183,.0851,.0167,0],[80,44.9167,23.7724,11.6088,4.9955,1.7017,.661,.223,.0644,.016,0],'15.57','13.48'],14:[[80,53.5587,34.9922,22.2402,13.6986,8.1386,4.6371,2.5152,1.2866,.613,.2675,.1044,.0352,.0097,0],[80,53.2456,34.4597,21.5577,12.9165,7.2941,3.761,1.6973,.8747,.4208,.188,.0764,.0283,.0095,0],'9.65','8.76'],18:[[80,58.6715,42.4152,30.1833,21.1087,14.4808,9.7232,6.3736,4.0661,2.5152,1.5017,.8606,.47,.2424,.1166,.0515,.0204,.007,0],[80,58.4278,41.9865,29.6162,20.4397,13.7386,8.9306,5.5495,3.2332,1.7395,1.0192,.589,.3252,.171,.0847,.0397,.0177,.007,0],'7.03','6.56']}},
+   in64:{name:'ImageNet 64',d:{6:[[80,30.1833,9.7232,2.5152,.47,.0515,0],[80,29.6496,8.9708,1.7033,.3331,.0453,0],'41.09','31.71'],10:[[80,45.3137,24.4083,12.3816,5.8389,2.5152,.9654,.3183,.0851,.0167,0],[80,44.9141,23.7682,11.6038,4.9892,1.6944,.6614,.2241,.0652,.0166,0],'17.26','15.24'],14:[[80,53.5587,34.9922,22.2402,13.6986,8.1386,4.6371,2.5152,1.2866,.613,.2675,.1044,.0352,.0097,0],[80,53.2414,34.4525,21.5484,12.9056,7.2817,3.7475,1.6914,.8795,.424,.1903,.0781,.0296,.0097,0],'10.24','9.56'],18:[[80,58.6715,42.4152,30.1833,21.1087,14.4808,9.7232,6.3736,4.0661,2.5152,1.5017,.8606,.47,.2424,.1166,.0515,.0204,.007,0],[80,58.421,41.9744,29.5999,20.4203,13.7164,8.9055,5.5213,3.1998,1.7057,1.0131,.5862,.3251,.1721,.0862,.0412,.019,.007,0],'7.30','7.06']}},
+   ffhq:{name:'FFHQ',d:{6:[[80,30.1833,9.7232,2.5152,.47,.0515,0],[80,16.5791,5.73,1.5527,.218,.0328,0],'43.64','33.41'],10:[[80,45.3137,24.4083,12.3816,5.8389,2.5152,.9654,.3183,.0851,.0167,0],[80,44.5699,19.0317,6.3062,3.3311,1.981,.602,.2007,.0606,.0205,0],'20.92','17.77'],14:[[80,53.5587,34.9922,22.2402,13.6986,8.1386,4.6371,2.5152,1.2866,.613,.2675,.1044,.0352,.0097,0],[80,53.2892,34.5341,21.6534,13.0266,7.4129,3.8829,1.7796,.874,.4203,.1876,.0762,.0282,.0097,0],'13.26','12.39'],18:[[80,58.6715,42.4152,30.1833,21.1087,14.4808,9.7232,6.3736,4.0661,2.5152,1.5017,.8606,.47,.2424,.1166,.0515,.0204,.007,0],[80,45.2166,36.4942,22.8066,16.8126,12.4005,6.1517,4.7682,1.9827,1.3255,.6986,.3712,.2496,.1615,.0711,.0365,.016,.0057,0],'9.74','9.86']}},
+   afhq:{name:'AFHQv2',d:{6:[[80,30.1833,9.7232,2.5152,.47,.0515,0],[80,23.352,5.1098,1.2365,.197,.0356,0],'22.90','17.21'],10:[[80,45.3137,24.4083,12.3816,5.8389,2.5152,.9654,.3183,.0851,.0167,0],[80,44.8172,23.6135,11.4173,4.7921,1.7216,.6623,.2245,.0654,.0167,0],'10.13','9.34'],14:[[80,53.5587,34.9922,22.2402,13.6986,8.1386,4.6371,2.5152,1.2866,.613,.2675,.1044,.0352,.0097,0],[80,53.1713,34.3337,21.3966,12.7337,7.1004,3.5801,1.7331,.8869,.4274,.192,.0791,.0303,.0098,0],'6.62','6.28'],18:[[80,58.6715,42.4152,30.1833,21.1087,14.4808,9.7232,6.3736,4.0661,2.5152,1.5017,.8606,.47,.2424,.1166,.0515,.0204,.007,0],[80,58.3553,41.8592,29.4481,20.2419,13.52,8.699,5.3157,3.029,1.7185,1.0227,.591,.3278,.174,.0877,.0424,.02,.0071,0],'5.09','4.90']}}}},
  edm2:{name:'EDM2',base:'Karras',unit:'log σ',map:v=>v<=0?1:(Math.log(80)-Math.log(v))/(Math.log(80)-Math.log(.002)),ends:[String.raw`\sigma=80`,String.raw`\sigma=0`],note:'last step goes to σ = 0',metric:'FD-DINOv2',
   d:{5:[[80,24.4083,5.8389,.9654,.0851,0],[80,20.7148,3.974,.4514,.0873,0],'614.35','509.59'],10:[[80,45.3137,24.4083,12.3816,5.8389,2.5152,.9654,.3183,.0851,.0167,0],[80,50.3272,28.704,12.3086,10.2556,2.6545,.7812,.3018,.1411,.0691,0],'166.76','148.68'],15:[[80,55.0508,37.0918,24.4083,15.6401,9.7232,5.8389,3.3686,1.8543,.9654,.47,.2107,.0851,.03,.0088,0],[80,54.6593,36.4185,23.536,14.6304,8.6216,4.6823,2.246,1.275,.6851,.3521,.1754,.0852,.0303,.0089,0],'111.86','104.98']}}
 };
-const ls={m:'flux',n:'6',p:1};const lad=$('#lad');let lA=0;
-function segs(){$('#lmodel').innerHTML=Object.entries(SCH).map(([k,v])=>`<button type="button" data-m="${k}" aria-pressed="${k===ls.m}">${v.name}</button>`).join('');$('#lnfe').innerHTML=Object.keys(SCH[ls.m].d).map(n=>`<button type="button" data-n="${n}" aria-pressed="${n===ls.n}">${n} NFE</button>`).join('')}
+const ls={m:'flux',n:'6',p:1,ds:'c10'};const LD=()=>{const M=SCH[ls.m];return M.sets?M.sets[ls.ds].d:M.d};const lad=$('#lad');let lA=0;
+function segs(){$('#lmodel').innerHTML=Object.entries(SCH).map(([k,v])=>`<button type="button" data-m="${k}" aria-pressed="${k===ls.m}">${v.name}</button>`).join('');const M=SCH[ls.m],dd=$('#ldata');dd.hidden=!M.sets;dd.innerHTML=M.sets?Object.entries(M.sets).map(([k,v])=>`<button type="button" data-ds="${k}" aria-pressed="${k===ls.ds}">${v.name}</button>`).join(''):'';$('#lnfe').innerHTML=Object.keys(LD()).map(n=>`<button type="button" data-n="${n}" aria-pressed="${n===ls.n}">${n} NFE</button>`).join('')}
 function drawLad(){
   const W=lad.clientWidth,Ht=lad.clientHeight;if(!W)return;
-  const M=SCH[ls.m],D=M.d[ls.n],nar=W<560,L=nar?16:130,R=nar?16:40,pw=W-L-R,y0=Ht*.3,y1=Ht*.68,X=v=>L+M.map(v)*pw,p=ls.p;
+  const M=SCH[ls.m],D=LD()[ls.n],nar=W<560,L=nar?16:130,R=nar?16:40,pw=W-L-R,y0=Ht*.3,y1=Ht*.68,X=v=>L+M.map(v)*pw,p=ls.p;
   let o=`<line x1="${L}" x2="${L+pw}" y1="${y0}" y2="${y0}" stroke="#2a3a32"/><line x1="${L}" x2="${L+pw}" y1="${y1}" y2="${y1}" stroke="#2a3a32"/>`;
   o+=nar?`<text x="${L}" y="${y0-16}">${esc(M.base)}</text><text x="${L}" y="${y1+30}" style="fill:#4be3a1">EP-Flow</text>`:`<text x="${L-18}" y="${y0+5}" text-anchor="end">${esc(M.base)}</text><text x="${L-18}" y="${y1+5}" text-anchor="end" style="fill:#4be3a1;font-weight:600">EP-Flow</text>`;
   D[0].forEach((b,i)=>{const xb=X(b),xm=xb+(X(D[1][i])-xb)*p,ym=y0+(y1-y0)*p;o+=`<line x1="${xb.toFixed(1)}" y1="${y0}" x2="${xm.toFixed(1)}" y2="${ym.toFixed(1)}" stroke="#4be3a1" stroke-opacity=".35" stroke-width="1.5"/>`});
@@ -792,9 +800,10 @@ function drawLad(){
   const K2=t=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}};const e0=$('#le0'),e1=$('#le1');e0.innerHTML=`${K2(M.ends[0])} <span>noise</span>`;e1.innerHTML=`<span>data</span> ${K2(M.ends[1])}`;e0.style.left=L+'px';e1.style.right=R+'px';
   lad.innerHTML=o;
 }
-function lInfo(){const M=SCH[ls.m],D=M.d[ls.n],low=M.metric==='FD-DINOv2';$('#lchip').innerHTML=`${esc(M.metric)} ${low?'↓':'↑'} <b>${D[2]} → ${D[3]}</b>`;$('#lnote').textContent=`${M.name}, ${ls.n} NFE, initialized from ${M.base}. Axis: ${M.unit}${M.note?', '+M.note:''}.`}
+function lInfo(){const M=SCH[ls.m],D=LD()[ls.n],low=M.metric==='FD-DINOv2'||M.metric==='FID';const wr=low?+D[3]>+D[2]:+D[3]<+D[2];$('#lchip').innerHTML=`${esc(M.metric)} ${low?'↓':'↑'} <b${wr?' style="color:#c9dbd1"':''}>${D[2]} → ${D[3]}</b>${wr?' <span>(not better)</span>':''}`;$('#lnote').textContent=`${M.name}${M.sets?' '+M.sets[ls.ds].name:''}, ${ls.n} NFE, initialized from ${M.base}. Axis: ${M.unit}${M.note?', '+M.note:''}.`}
 function playLad(){lInfo();if(RM){ls.p=1;drawLad();return}cancelAnimationFrame(lA);const t0=performance.now();const st=n=>{const t=Math.min(1,(n-t0)/1300);ls.p=t<.2?0:1-(1-(t-.2)/.8)**3;drawLad();if(t<1)lA=requestAnimationFrame(st)};lA=requestAnimationFrame(st)}
-$('#lmodel').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;ls.m=b.dataset.m;const ks=Object.keys(SCH[ls.m].d);if(!ks.includes(ls.n))ls.n=ks[1]||ks[0];segs();playLad()});
+$('#lmodel').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;ls.m=b.dataset.m;const ks=Object.keys(LD());if(!ks.includes(ls.n))ls.n=ks[0];segs();playLad()});
+$('#ldata').addEventListener('click',e=>{const b=e.target.closest('[data-ds]');if(!b)return;ls.ds=b.dataset.ds;segs();playLad()});
 $('#lnfe').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;ls.n=b.dataset.n;segs();playLad()});
 segs();lInfo();const ro2=new ResizeObserver(drawLad);ro2.observe(lad);whenSeen(lad,playLad);
 
