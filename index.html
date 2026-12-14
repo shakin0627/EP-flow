@@ -282,12 +282,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <section class="band" id="why" style="padding-top:0;padding-bottom:clamp(56px,7vw,96px)" aria-label="Where the error comes from">
   <div class="wrap">
     <div class="mhead">
-      <div><p class="kick">Motivation</p><h2>Where the error comes from</h2><p class="lede" style="margin:0">Started on the exact path, every step misses it in two ways. Smaller steps fix only one, so where the steps go matters.</p></div>
+      <div><p class="kick">Motivation</p><h2>Where the error comes from</h2><p class="lede" style="margin:0">Every sampling step drifts off the exact path in two ways. Adding steps fixes only one of them, and steps are costly, so where they go matters.</p></div>
       <label class="hctl"><span>step size</span><input type="range" id="hsl" min="0.12" max="1" step="0.01" value="0.7" aria-label="Step size"><span id="hval"></span></label>
     </div>
     <div class="mgrid">
-      <figure class="mp"><div class="mfig"><svg id="mA" viewBox="0 0 400 260" role="img" aria-label="From each point of a curved exact trajectory, one Euler step follows the tangent and lands outside the bend"></svg><div class="mov" id="mAl"></div></div><figcaption><b>Discretization error \(f^{\mathrm{disc}}\)</b>A straight step cuts the corner of the curve. Smaller steps, smaller total.</figcaption></figure>
-      <figure class="mp"><div class="mfig"><svg id="mB" viewBox="0 0 400 260" role="img" aria-label="From each point of the exact trajectory, the slightly wrong learned field carries the step a little inside; the total stays the same at every step size"></svg><div class="mov" id="mBl"></div></div><figcaption><b>Network error \(f^{\eta}\)</b>The network points slightly off. Smaller steps, same total.</figcaption></figure>
+      <figure class="mp"><div class="mfig"><svg id="mA" viewBox="0 0 400 260" role="img" aria-label="From each point of a curved exact trajectory, one Euler step follows the tangent and lands outside the bend"></svg><div class="mov" id="mAl"></div></div><figcaption><b>Discretization error \(f^{\mathrm{disc}}\)</b>Each straight step cuts the corner of the curve. Smaller steps cut smaller corners, so this error shrinks.</figcaption></figure>
+      <figure class="mp"><div class="mfig"><svg id="mB" viewBox="0 0 400 260" role="img" aria-label="From each point of the exact trajectory, the slightly wrong learned field carries the step a little inside; the total stays the same at every step size"></svg><div class="mov" id="mBl"></div></div><figcaption><b>Network error \(f^{\eta}\)</b>The network points slightly the wrong way. Smaller steps only follow that wrong direction more faithfully, so this error stays.</figcaption></figure>
     </div>
     <p class="mnote">Next: how these misses grow on the way to the sample.</p>
   </div>
