@@ -94,18 +94,13 @@ svg text{font:13px var(--sans);fill:#8fa499}
 .hctl .katex{font-size:1.15em;color:var(--ink)}
 #hsl{width:180px;accent-color:var(--g);cursor:pointer}
 #hval{font-variant-numeric:tabular-nums;min-width:2.6em;color:var(--ink);font-weight:600}
-.notn{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0 0 26px;padding:0}
-.notn>div{display:flex;align-items:baseline;gap:7px}
-.notn dt{margin:0;color:var(--ink)}
-.notn dt .katex{font-size:1.08em}
-.notn dd{margin:0;font:13.5px var(--sans);color:var(--mut)}
-.notn dd .katex{font-size:1.05em;color:var(--ink)}
 .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .mp{margin:0;background:var(--k);border-radius:20px;overflow:hidden}
 .mfig{position:relative;aspect-ratio:400/260;container-type:inline-size}
 .mfig svg{position:absolute;inset:0;width:100%;height:100%}
 .mov{position:absolute;inset:0;pointer-events:none;font:12.5px/1.2 var(--sans);font-size:min(12.5px,2.9cqw);color:#9fb2a8}
 .mov .ml .katex{font-size:1.4em}
+.mov .mw{font:inherit;font-size:1.04em;white-space:nowrap}
 .mnote{margin:22px 0 0;color:var(--mut);font-size:16px}
 .mp figcaption{padding:2px 22px 20px;color:#b9cbc1;font-size:16px;line-height:1.5}
 .mp figcaption b{display:block;color:#fff;font-weight:600;font-size:18px;margin-bottom:4px}
@@ -287,24 +282,14 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 <section class="band" id="why" style="padding-top:0;padding-bottom:clamp(56px,7vw,96px)" aria-label="Where the error comes from">
   <div class="wrap">
     <div class="mhead">
-      <div><p class="kick">Motivation</p><h2>Where the error comes from</h2><p class="lede" style="margin:0">Each step adds two local errors, both measured from the exact trajectory: every step below restarts at \(x^*_{i-1}\). Shrinking the step removes only one of them, so where the steps go matters.</p></div>
-      <label class="hctl"><span>step size \(h\)</span><input type="range" id="hsl" min="0.12" max="1" step="0.01" value="0.7" aria-label="Step size"><span id="hval"></span></label>
+      <div><p class="kick">Motivation</p><h2>Where the error comes from</h2><p class="lede" style="margin:0">Started on the exact path, every step misses it in two ways. Smaller steps fix only one, so where the steps go matters.</p></div>
+      <label class="hctl"><span>step size</span><input type="range" id="hsl" min="0.12" max="1" step="0.01" value="0.7" aria-label="Step size"><span id="hval"></span></label>
     </div>
-    <dl class="notn" aria-label="Notation">
-      <div><dt>\(x^*\)</dt><dd>exact path</dd></div>
-      <div><dt>\(\tilde x\)</dt><dd>sampler's path</dd></div>
-      <div><dt>\(e_i\)</dt><dd>gap between them after step \(i\)</dd></div>
-      <div><dt>\(h\)</dt><dd>step size</dd></div>
-      <div><dt>\(v^*\)</dt><dd>true velocity</dd></div>
-      <div><dt>\(v_\theta\)</dt><dd>learned network</dd></div>
-      <div><dt>\(f_i^{\mathrm{disc}},\,f_i^{\eta}\)</dt><dd>new error added at step \(i\)</dd></div>
-      <div><dt>\(P_i\)</dt><dd>carries the old gap forward</dd></div>
-    </dl>
     <div class="mgrid">
-      <figure class="mp"><div class="mfig"><svg id="mA" viewBox="0 0 400 260" role="img" aria-label="From each point of a curved exact trajectory, one Euler step follows the tangent and lands outside the bend"></svg><div class="mov" id="mAl"></div></div><figcaption><b>Discretization error \(f_i^{\mathrm{disc}}\)</b>From \(x^*_{i-1}\), one Euler step follows the tangent and lands outside the bend. Smaller steps shrink the total.</figcaption></figure>
-      <figure class="mp"><div class="mfig"><svg id="mB" viewBox="0 0 400 260" role="img" aria-label="From each point of the exact trajectory, the slightly wrong learned field carries the step a little inside; the total stays the same at every step size"></svg><div class="mov" id="mBl"></div></div><figcaption><b>Network error \(f_i^{\eta}\)</b>From \(x^*_{i-1}\), the learned field \(v_\theta\) is slightly off and carries the step a little inside. Smaller steps give more, smaller pieces; the total stays.</figcaption></figure>
+      <figure class="mp"><div class="mfig"><svg id="mA" viewBox="0 0 400 260" role="img" aria-label="From each point of a curved exact trajectory, one Euler step follows the tangent and lands outside the bend"></svg><div class="mov" id="mAl"></div></div><figcaption><b>Discretization error \(f^{\mathrm{disc}}\)</b>A straight step cuts the corner of the curve. Smaller steps, smaller total.</figcaption></figure>
+      <figure class="mp"><div class="mfig"><svg id="mB" viewBox="0 0 400 260" role="img" aria-label="From each point of the exact trajectory, the slightly wrong learned field carries the step a little inside; the total stays the same at every step size"></svg><div class="mov" id="mBl"></div></div><figcaption><b>Network error \(f^{\eta}\)</b>The network points slightly off. Smaller steps, same total.</figcaption></figure>
     </div>
-    <p class="mnote">How these local errors carry forward and compound along the sampler is the propagator \(P_i\), next.</p>
+    <p class="mnote">Next: how these misses grow on the way to the sample.</p>
   </div>
 </section>
 
@@ -631,10 +616,11 @@ if(RM)$('#dplay').textContent='Play';
   function inset(fn,col){let o=`<line x1="${IX}" y1="${IY}" x2="${IX}" y2="${IY+IH}" stroke="#3b5046"/><line x1="${IX}" y1="${IY+IH}" x2="${IX+IW+4}" y2="${IY+IH}" stroke="#3b5046"/>`;NS.forEach(n=>{o+=`<circle cx="${f1(IX+IW*hOf(n))}" cy="${f1(IY+IH-IH*fn(n)/YM)}" r="1.7" fill="${col}" fill-opacity=".55"/>`});return o}
   const insA=inset(sumD,CD2),insB=inset(sumE,CE2);
   const LA=$('#mAl'),LBx=$('#mBl'),hs=$('#hsl');
-  const mkAxes=(L,t)=>{const y=mk(L,t,'#9fb2a8','total'),h=mk(L,'h','#9fb2a8','step');at(y,[IX-2,IY-13],'s');at(h,[IX+IW+10,IY+IH],'s')};
-  mkAxes(LA,String.raw`\textstyle\sum_i\|f_i^{\mathrm{disc}}\|`);mkAxes(LBx,String.raw`\textstyle\sum_i\|f_i^{\eta}\|`);
-  const mkL=L=>({xs:mk(L,'x^*','#fff','exact'),x0:mk(L,String.raw`x^*_{i-1}`,'#fff'),x1:mk(L,String.raw`x^*_{i}`,'#fff')});
-  const la=Object.assign(mkL(LA),{g:mk(LA,String.raw`f_i^{\mathrm{disc}}`,CD2)}),lb=Object.assign(mkL(LBx),{g:mk(LBx,String.raw`f_i^{\eta}`,CE2),vs:mk(LBx,'v^*','#fff'),vt:mk(LBx,String.raw`v_\theta`,CE2)});
+  function mt(box,txt,col){const el=document.createElement('span');el.className='ml mw';el.style.color=col;el.textContent=txt;box.appendChild(el);return el}
+  const mkAxes=L=>{at(mt(L,'total error','#9fb2a8'),[IX-2,IY-13],'s');at(mt(L,'step size','#9fb2a8'),[IX+IW+8,IY+IH],'s')};
+  mkAxes(LA);mkAxes(LBx);
+  const mkL=L=>({xs:mt(L,'exact path','#fff'),x0:mt(L,'start','#fff')});
+  const la=Object.assign(mkL(LA),{g:mk(LA,String.raw`f^{\mathrm{disc}}`,CD2)}),lb=Object.assign(mkL(LBx),{g:mk(LBx,String.raw`f^{\eta}`,CE2),vs:mt(LBx,'true','#fff'),vt:mt(LBx,'network',CE2)});
   const seg=(p,q,c,w,op)=>dist(p,q)>=6?arrow(p,q,c,op,w):`<line x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}" stroke="${c}" stroke-width="${w}" stroke-opacity="${op}" stroke-linecap="round"/>`;
   const dot=(p,r,f,s,op=1)=>`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="${f}"${s?` stroke="${s}" stroke-width="1.6" stroke-opacity="${op}"`:''}/>`;
   const LX=238,LY=12,LW=150,LH=106,LC=84;
@@ -647,10 +633,10 @@ if(RM)$('#dplay').textContent='Play';
     let o=`<g><rect x="${LX}" y="${LY}" width="${LW}" height="${LH}" rx="9" fill="#050b08" stroke="#2c3d35"/><clipPath id="${id}"><rect x="${LX}" y="${LY}" width="${LW}" height="${LH}" rx="9"/></clipPath><g clip-path="url(#${id})">`;
     o+=`<polyline points="${arcS.map(ptv).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.2"/>`;
     o+=`<polyline points="${g.map(ptv).join(' ')}" fill="none" stroke="${CS2}" stroke-width="1.8" stroke-dasharray="5 4"/>`;
-    if(withV){const L=52,ts=[O[0]+L,O[1]],tt=[O[0]+L*cP,O[1]+L*sP];o+=arrow(O,ts,'#fff',.85,1.8)+arrow(O,tt,col,1,2);at(lab.vs,[ts[0]+9,ts[1]-9],'c');at(lab.vt,[tt[0]+2,tt[1]+13],'c')}
+    if(withV){const L=52,ts=[O[0]+L,O[1]],tt=[O[0]+L*cP,O[1]+L*sP];o+=arrow(O,ts,'#fff',.85,1.8)+arrow(O,tt,col,1,2);at(lab.vs,[ts[0]+9,ts[1]-9],'c');at(lab.vt,[tt[0]-6,tt[1]+17],'c')}
     o+=seg(X1,q,col,2.4,1)+dot(q,3.6,'#050b08',CS2)+dot(O,3.4,'#fff')+dot(X1,3.4,'#fff');
     o+=`</g><text x="${LX+8}" y="${LY+LH-8}" style="font:10.5px var(--sans);fill:#6c7b73">one step${z>1.05?`, ×${z.toFixed(1)}`:""}</text></g>`;
-    at(lab.x0,[O[0]+2,O[1]-14],'c');at(lab.x1,[X1[0],X1[1]+(dn?-13:14)],'c');
+    at(lab.x0,[O[0]+2,O[1]-14],'c');
     const mid=[(X1[0]+q[0])/2,(X1[1]+q[1])/2];at(lab.g,[Math.max(q[0],X1[0])+7,mid[1]],'s');
     return o}
   function draw(h){
