@@ -155,7 +155,7 @@ svg text{font:13px var(--sans);fill:#8fa499}
 .stat .num{font:560 clamp(38px,4.4vw,52px)/1 var(--serif);letter-spacing:-.015em;font-variant-numeric:lining-nums tabular-nums;color:var(--g);font-variant-numeric:tabular-nums;white-space:nowrap}
 .stat .lab{font-weight:600;margin-top:10px;font-size:18px}
 .stat .sub{color:var(--mut);font:13.5px var(--sans);font-variant-numeric:tabular-nums}
-.eqbox{min-height:250px;display:flex;align-items:center;justify-content:center;padding:18px 22px;overflow-x:auto;cursor:pointer}
+.eqbox{min-height:200px;display:flex;align-items:center;justify-content:center;padding:18px 22px;overflow-x:auto;cursor:pointer}
 .stage{opacity:0;transform:translateY(10px);transition:opacity .35s,transform .35s;color:#fff}
 .stage.in{opacity:1;transform:none}
 .eqbox .katex{font-size:1.32em}
@@ -241,7 +241,7 @@ svg text{font:13px var(--sans);fill:#8fa499}
 .thumbs button[aria-pressed=true]{border-color:var(--g)}
 .sinfo h3{font-size:24px;margin-bottom:6px}
 .sinfo .q{font-style:italic;color:var(--mut);font-size:17px}
-pre{background:var(--k);color:#cfe5d9;border-radius:16px;padding:20px 22px;margin:0;overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",ui-monospace,Consolas,monospace}
+pre{background:var(--soft);color:#24302b;border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin:0;overflow-x:auto;font:13.5px/1.65 "JetBrains Mono",ui-monospace,Consolas,monospace}
 .codehead{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:14px}
 .codehead h2{margin:0}
 footer{border-top:1px solid var(--line);color:var(--mut);font-size:15px}
@@ -250,7 +250,24 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 .rv.pre{opacity:0;transform:translateY(18px)}
 @media(max-width:980px){.cards{grid-template-columns:minmax(0,1fr)}.card{flex-direction:row}.card .mini{flex:0 0 42%;aspect-ratio:auto;min-height:190px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.sgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.mgrid,.meta,.pgrid{grid-template-columns:minmax(0,1fr)}.oq .qc{grid-template-columns:minmax(0,1fr);min-height:0}.qa{order:-1;max-width:170px}.card{flex-direction:column}.card .mini{aspect-ratio:16/8.5;min-height:0}}
-@media(max-width:600px){.links{gap:7px}.links .btn{padding:0 13px;font-size:14px;min-height:40px;gap:6px}#streamFig{min-height:330px}#driftFig{min-height:500px}.wd{display:none}.qc{padding:22px 20px}.eqbox .katex{font-size:1.02em}.eqbox{justify-content:flex-start}.dr{grid-template-columns:3.4em minmax(0,1fr) 7.6em;gap:8px}.dp .ax{margin-left:calc(3.4em + 8px);margin-right:calc(7.6em + 8px)}.bar{grid-template-columns:8em minmax(0,1fr) 3.4em}.brand span{display:none}.thumbs{gap:6px}.ph,.pf,.player{padding-left:16px;padding-right:16px}}
+/* light panel: static content */
+.panel.lt{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.lt .seg{background:var(--soft);border-color:var(--line)}
+.lt .seg button{color:var(--mut)}
+.lt .seg button[aria-pressed=true]{background:var(--g);color:#fff}
+.lt .kbtn,.lt .dots button{background:#fff;border-color:var(--line);color:var(--ink)}
+.lt .kbtn:hover{border-color:var(--g)}
+.lt .dots button[aria-current=true]{background:var(--g);border-color:var(--g);color:#fff}
+.lt .stage{color:var(--ink)}
+.lt #scap{color:#2c3a33}
+.lt .add{background:rgba(11,122,82,.07);box-shadow:0 0 0 1px rgba(11,122,82,.3)}
+.lt .k-eta{color:#0b7a52}.lt .k-eta2{color:#2f9a6c}.lt .k-del{color:#7d8c00}.lt .k-jac{color:#1679a0}
+.lt svg text{fill:var(--mut)}
+.lt .lends span[id]{color:var(--mut)}.lt .lends .katex{color:var(--ink)}
+.lt .chip{background:var(--soft);border-color:var(--line);color:var(--mut)}
+.lt .chip b{color:var(--g)}.lt .chip b.nb{color:#7f8c86}
+.lt .note{color:var(--mut)}
+@media(max-width:600px){.links{gap:7px}.links .btn{padding:0 13px;font-size:14px;min-height:40px;gap:6px}#streamFig{min-height:330px}#driftFig{min-height:500px}.wd{display:none}.qc{padding:22px 20px}.eqbox .katex{font-size:1.02em}.eqbox{justify-content:flex-start;min-height:150px}.dr{grid-template-columns:3.4em minmax(0,1fr) 7.6em;gap:8px}.dp .ax{margin-left:calc(3.4em + 8px);margin-right:calc(7.6em + 8px)}.bar{grid-template-columns:8em minmax(0,1fr) 3.4em}.brand span{display:none}.thumbs{gap:6px}.ph,.pf,.player{padding-left:16px;padding-right:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -322,9 +339,10 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 <section class="band" id="derive" style="background:var(--soft)">
   <div class="wrap">
+    <p class="kick">Derivation</p>
     <h2>Two zeros reveal the propagator</h2>
     <p class="lede">Add and subtract two auxiliary terms, and one Euler step splits into new error plus old error pushed through the Jacobian.</p>
-    <div class="panel">
+    <div class="panel lt">
       <div class="eqbox" title="Click for the next step"><div class="stage" id="stage" aria-live="polite"></div></div>
       <div class="player">
         <div class="dots" id="dots" role="group" aria-label="Derivation steps"></div>
@@ -337,6 +355,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 <section class="band" id="method">
   <div class="wrap">
+    <p class="kick">Method</p>
     <h2>Three structures make it tractable</h2>
     <p class="lede">The exact cost couples every step to every other. Three observations turn it into a scalar function of N step sizes.</p>
     <div class="cards">
@@ -364,6 +383,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 <section class="band" id="schedules" style="padding-top:0">
   <div class="wrap">
+    <p class="kick">Schedules</p>
     <h2>Where EP-Flow moves the steps</h2>
     <p class="lede">A toy model first, then the optimized schedules from the paper. Same solver, same endpoints, same NFE.</p>
     <div class="panel" style="margin-bottom:20px">
@@ -380,7 +400,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
         <p class="note">Toy error model, not measured data. Early errors grow the most, so propagation-aware steps are small there, even though the summed local error goes up.</p>
       </div>
     </div>
-    <div class="panel">
+    <div class="panel lt">
       <div class="ph">
         <div class="seg" role="group" aria-label="Model" id="lmodel"></div>
         <div class="seg" role="group" aria-label="Dataset" id="ldata" hidden></div>
@@ -394,6 +414,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 <section class="band" id="results" style="background:var(--soft)">
   <div class="wrap">
+    <p class="kick">Results</p>
     <h2>Better few-step samples across four model families</h2>
     <p class="lede">Each dot slides from the baseline to EP-Flow. Axes are oriented so better is always to the right.</p>
     <div class="tabs" role="tablist" id="rtabs"></div>
@@ -404,6 +425,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 <section class="band" id="samples">
   <div class="wrap">
+    <p class="kick">Samples</p>
     <h2>Same model, same NFE, different timesteps</h2>
     <p class="lede">Drag across the image. Samples from the paper's figures.</p>
     <div class="sgrid">
@@ -790,15 +812,15 @@ function segs(){$('#lmodel').innerHTML=Object.entries(SCH).map(([k,v])=>`<button
 function drawLad(){
   const W=lad.clientWidth,Ht=lad.clientHeight;if(!W)return;
   const M=SCH[ls.m],D=LD()[ls.n],nar=W<560,L=nar?16:130,R=nar?16:40,pw=W-L-R,y0=Ht*.3,y1=Ht*.68,X=v=>L+M.map(v)*pw,p=ls.p;
-  let o=`<line x1="${L}" x2="${L+pw}" y1="${y0}" y2="${y0}" stroke="#2a3a32"/><line x1="${L}" x2="${L+pw}" y1="${y1}" y2="${y1}" stroke="#2a3a32"/>`;
-  o+=nar?`<text x="${L}" y="${y0-16}">${esc(M.base)}</text><text x="${L}" y="${y1+30}" style="fill:#4be3a1">EP-Flow</text>`:`<text x="${L-18}" y="${y0+5}" text-anchor="end">${esc(M.base)}</text><text x="${L-18}" y="${y1+5}" text-anchor="end" style="fill:#4be3a1;font-weight:600">EP-Flow</text>`;
-  D[0].forEach((b,i)=>{const xb=X(b),xm=xb+(X(D[1][i])-xb)*p,ym=y0+(y1-y0)*p;o+=`<line x1="${xb.toFixed(1)}" y1="${y0}" x2="${xm.toFixed(1)}" y2="${ym.toFixed(1)}" stroke="#4be3a1" stroke-opacity=".35" stroke-width="1.5"/>`});
-  D[0].forEach(b=>{o+=`<circle cx="${X(b).toFixed(1)}" cy="${y0}" r="5.5" fill="#08100c" stroke="#8fa499" stroke-width="2"/>`});
-  D[1].forEach((e,i)=>{const xb=X(D[0][i]),xm=xb+(X(e)-xb)*p,ym=y0+(y1-y0)*p;o+=`<circle cx="${xm.toFixed(1)}" cy="${ym.toFixed(1)}" r="6" fill="#4be3a1"/>`});
+  let o=`<line x1="${L}" x2="${L+pw}" y1="${y0}" y2="${y0}" stroke="#dfe6e2"/><line x1="${L}" x2="${L+pw}" y1="${y1}" y2="${y1}" stroke="#dfe6e2"/>`;
+  o+=nar?`<text x="${L}" y="${y0-16}">${esc(M.base)}</text><text x="${L}" y="${y1+30}" style="fill:#0b7a52">EP-Flow</text>`:`<text x="${L-18}" y="${y0+5}" text-anchor="end">${esc(M.base)}</text><text x="${L-18}" y="${y1+5}" text-anchor="end" style="fill:#0b7a52;font-weight:600">EP-Flow</text>`;
+  D[0].forEach((b,i)=>{const xb=X(b),xm=xb+(X(D[1][i])-xb)*p,ym=y0+(y1-y0)*p;o+=`<line x1="${xb.toFixed(1)}" y1="${y0}" x2="${xm.toFixed(1)}" y2="${ym.toFixed(1)}" stroke="#0b7a52" stroke-opacity=".28" stroke-width="1.5"/>`});
+  D[0].forEach(b=>{o+=`<circle cx="${X(b).toFixed(1)}" cy="${y0}" r="5.5" fill="#fff" stroke="#9aa7a0" stroke-width="2"/>`});
+  D[1].forEach((e,i)=>{const xb=X(D[0][i]),xm=xb+(X(e)-xb)*p,ym=y0+(y1-y0)*p;o+=`<circle cx="${xm.toFixed(1)}" cy="${ym.toFixed(1)}" r="6" fill="#0b7a52"/>`});
   const K2=t=>{try{return katex.renderToString(t,{throwOnError:false})}catch(e){return esc(t)}};const e0=$('#le0'),e1=$('#le1');e0.innerHTML=`${K2(M.ends[0])} <span>noise</span>`;e1.innerHTML=`<span>data</span> ${K2(M.ends[1])}`;e0.style.left=L+'px';e1.style.right=R+'px';
   lad.innerHTML=o;
 }
-function lInfo(){const M=SCH[ls.m],D=LD()[ls.n],low=M.metric==='FD-DINOv2'||M.metric==='FID';const wr=low?+D[3]>+D[2]:+D[3]<+D[2];$('#lchip').innerHTML=`${esc(M.metric)} ${low?'↓':'↑'} <b${wr?' style="color:#c9dbd1"':''}>${D[2]} → ${D[3]}</b>${wr?' <span>(not better)</span>':''}`;$('#lnote').textContent=`${M.name}${M.sets?' '+M.sets[ls.ds].name:''}, ${ls.n} NFE, initialized from ${M.base}. Axis: ${M.unit}${M.note?', '+M.note:''}.`}
+function lInfo(){const M=SCH[ls.m],D=LD()[ls.n],low=M.metric==='FD-DINOv2'||M.metric==='FID';const wr=low?+D[3]>+D[2]:+D[3]<+D[2];$('#lchip').innerHTML=`${esc(M.metric)} ${low?'↓':'↑'} <b${wr?' class="nb"':''}>${D[2]} → ${D[3]}</b>${wr?' <span>(not better)</span>':''}`;$('#lnote').textContent=`${M.name}${M.sets?' '+M.sets[ls.ds].name:''}, ${ls.n} NFE, initialized from ${M.base}. Axis: ${M.unit}${M.note?', '+M.note:''}.`}
 function playLad(){lInfo();if(RM){ls.p=1;drawLad();return}cancelAnimationFrame(lA);const t0=performance.now();const st=n=>{const t=Math.min(1,(n-t0)/1300);ls.p=t<.2?0:1-(1-(t-.2)/.8)**3;drawLad();if(t<1)lA=requestAnimationFrame(st)};lA=requestAnimationFrame(st)}
 $('#lmodel').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;ls.m=b.dataset.m;const ks=Object.keys(LD());if(!ks.includes(ls.n))ls.n=ks[0];segs();playLad()});
 $('#ldata').addEventListener('click',e=>{const b=e.target.closest('[data-ds]');if(!b)return;ls.ds=b.dataset.ds;segs();playLad()});
